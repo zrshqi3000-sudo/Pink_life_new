@@ -3,7 +3,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 
 const KEY = 'pink-life-v1';
-const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], selfcare: [], routines: [], finance: [], vision: [], reminders: { enabled:false, time:'09:00', habits:true, tasks:true, routines:true, birthday:true }, theme: 'pink' };
+const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], selfcare: [], routines: [], finance: [], vision: [], letters: [], reminders: { enabled:false, time:'09:00', habits:true, tasks:true, routines:true, birthday:true }, theme: 'pink' };
 let state;
 try { state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
 catch { state = { ...defaults }; }
@@ -98,7 +98,7 @@ function toast(msg) {
   clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('visible'), 2300);
 }
 const nav = [['home','خانه','⌂'],['tasks','کارها','✓'],['habits','عادت‌ها','✳'],['goals','آرزوها','◇'],['journal','دفتر من','▤'],['more','بیشتر','▦']];
-const title = {home:'خانه‌ی من',tasks:'کارهای من',habits:'عادت‌های من',goals:'آرزوها و هدف‌ها',journal:'دفتر روزانه',more:'همه‌ی بخش‌ها',settings:'تنظیمات',calendar:'تقویم و روزهای خاص',selfcare:'مراقبت از خود',routines:'روتین‌های روزانه',finance:'مدیریت مالی',vision:'تابلوی آرزوها',achievements:'دستاوردها و چالش‌ها',reminders:'یادآوری‌ها و اعلان‌ها',themes:'تم‌های پینک لایف'};
+const title = {home:'خانه‌ی من',tasks:'کارهای من',habits:'عادت‌های من',goals:'آرزوها و هدف‌ها',journal:'دفتر روزانه',more:'همه‌ی بخش‌ها',settings:'تنظیمات',calendar:'تقویم و روزهای خاص',selfcare:'مراقبت از خود',routines:'روتین‌های روزانه',finance:'مدیریت مالی',vision:'تابلوی آرزوها',achievements:'دستاوردها و چالش‌ها',reminders:'یادآوری‌ها و اعلان‌ها',themes:'تم‌های پینک لایف',letters:'نامه‌ای به آینده'};
 function heading(k, sub) { return '<div class="page-heading"><span class="eyebrow">'+date()+'</span><h1>'+title[k]+'</h1><p>'+sub+'</p></div>'; }
 function empty(msg) { return '<div class="empty"><span class="empty-flower">✳</span><p>'+msg+'</p></div>'; }
 function home() {
@@ -125,7 +125,7 @@ function home() {
  </section>
  <section class="content-panel home-quick-panel">
   <div class="panel-heading"><div><span class="eyebrow">A SMALL START</span><h2>از همین‌جا شروع کن</h2></div></div>
-  <form class="add-form home-add-form" data-form="tasks"><input name="value" maxlength="120" required placeholder="یک کار کوچک برای امروز..."><button class="add-btn" aria-label="افزودن کار">＋</button></form>
+  <form class="add-form home-add-form" data-form="tasks"><input name="value" maxlength="120" required placeholder="یک کار کوچک برای امروز...">'+pickerMarkup('date')+'<button class="add-btn" aria-label="افزودن کار">＋</button></form>
   <div class="home-shortcuts">
    <button class="shortcut-chip" data-go="habits"><span>✳</span> عادت‌ها</button>
    <button class="shortcut-chip" data-go="goals"><span>◇</span> هدف‌ها</button>
@@ -248,7 +248,7 @@ async function applyReminders(){
 }
 
 function more() {
- const items=[['calendar','تقویم و روزهای خاص','▦'],['selfcare','مراقبت از خود','♡'],['routines','روتین‌های روزانه','◷'],['finance','مدیریت مالی','◈'],['vision','تابلوی آرزوها','✧'],['achievements','دستاوردها و چالش‌ها','🏅'],['reminders','یادآوری‌ها و اعلان‌ها','◷'],['themes','انتخاب تم و دنیای بصری','✧'],['settings','تنظیمات و پشتیبان‌گیری','⚙']];
+ const items=[['calendar','تقویم و روزهای خاص','▦'],['selfcare','مراقبت از خود','♡'],['routines','روتین‌های روزانه','◷'],['finance','مدیریت مالی','◈'],['vision','تابلوی آرزوها','✧'],['achievements','دستاوردها و چالش‌ها','🏅'],['reminders','یادآوری‌ها و اعلان‌ها','◷'],['themes','انتخاب تم و دنیای بصری','✧'],['letters','نامه‌ای به آینده','✉'],['settings','تنظیمات و پشتیبان‌گیری','⚙']];
  return heading('more','هر چیزی که برای زندگی روزمره‌ات نیاز داری.')+'<div class="more-grid">'+items.map(x=>'<button class="more-tile" data-go="'+x[0]+'"><span>'+x[2]+'</span><strong>'+x[1]+'</strong><b>←</b></button>').join('')+'</div>';
 }
 
@@ -276,6 +276,25 @@ function themesPage(){
  return heading('themes','ظاهر پینک لایف را به دنیایی که دوست داری تبدیل کن.')+'<section class="theme-intro"><span class="eyebrow">YOUR OWN UNIVERSE</span><h2>هر تم، یک جهان کامل</h2><p>پس‌زمینه، کارت‌ها، منوها، دکمه‌ها و جزئیات صفحات با هم هماهنگ می‌شوند.</p></section>'+groups.map(([label,items])=>'<section class="theme-section"><div class="section-title"><div><span class="eyebrow">PINK LIFE WORLDS</span><h2>'+label+'</h2></div></div><div class="theme-grid">'+items.map(t=>'<button type="button" class="theme-card theme-art-'+t.art+(state.theme===t.id?' selected':'')+'" data-theme-choice="'+t.id+'"><span class="theme-artwork"><i></i><b></b><em></em></span><span class="theme-card-copy"><small>'+t.kind+'</small><strong>'+t.name+'</strong><span>'+t.desc+'</span></span><span class="theme-select">'+(state.theme===t.id?'فعال است':'انتخاب تم')+'</span></button>').join('')+'</div></section>').join('');
 }
 
+
+function lettersPage(){
+ const today=iso(new Date()), letters=[...(state.letters||[])].sort((a,b)=>a.openDate.localeCompare(b.openDate));
+ const cards=letters.map(x=>{
+  const unlocked=x.openDate<=today;
+  return '<article class="future-letter '+(unlocked?'unlocked':'locked')+'"><div class="future-letter-top"><span class="future-seal">'+(unlocked?'✉':'✧')+'</span><span class="future-letter-date">'+(unlocked?'زمان بازشدن رسیده':'تا روز موعود محفوظ')+' · '+esc(jalaliDateLabel(x.openDate))+'</span></div><h3>'+(unlocked?esc(x.title||'نامه‌ای از گذشته'):'نامه‌ای برای آینده‌ی تو')+'</h3>'+(unlocked?'<p class="future-letter-body">'+esc(x.body).replace(/\\n/g,'<br>')+'</p>':'<p class="future-letter-hidden">محتوای نامه تا تاریخ انتخاب‌شده پنهان می‌ماند.</p>')+'<div class="future-letter-actions">'+(unlocked?'<span class="letter-ready">آماده‌ی خواندن</span>':'<span class="letter-lock">قفل تا موعد</span>')+'<button type="button" class="remove-btn" data-remove="letters" data-id="'+x.id+'" aria-label="حذف نامه">×</button></div></article>';
+ }).join('');
+ return heading('letters','حرف‌هایی که امروز می‌نویسی، در روزی از آینده به دست خودت می‌رسند.')+
+ '<section class="content-panel future-letter-compose"><div class="panel-heading"><div><span class="eyebrow">A NOTE TO YOUR FUTURE SELF</span><h2>برای خودِ آینده‌ات بنویس</h2></div></div><form class="future-letter-form" data-form="letters"><label>عنوان نامه<input name="title" maxlength="80" placeholder="مثلاً: برای من در سال بعد"></label><label>متن نامه<textarea name="value" maxlength="5000" required placeholder="هر چیزی که دوست داری خودِ آینده‌ات بخواند..."></textarea></label><label class="letter-date-label">این نامه چه روزی باز شود؟</label>'+pickerMarkup('openDate')+'<button class="add-btn" type="submit">مهر و موم نامه <span>✧</span></button><p class="muted">تا روز انتخاب‌شده، متن نامه در این بخش نمایش داده نمی‌شود.</p></form></section><section class="future-letter-list"><div class="section-title"><div><span class="eyebrow">SEALED MOMENTS</span><h2>نامه‌های من</h2></div><span class="tiny-date">'+faDigits(letters.length)+' نامه</span></div>'+(cards||empty('هنوز نامه‌ای برای آینده ننوشته‌ای.'))+'</section>';
+}
+async function scheduleLetterNotice(letter){
+ if(!Capacitor.isNativePlatform())return;
+ try{let p=await LocalNotifications.checkPermissions();if(p.display!=='granted')p=await LocalNotifications.requestPermissions();if(p.display!=='granted')return;
+  let hash=0;for(const ch of letter.id)hash=(hash*31+ch.charCodeAt(0))|0;
+  const notificationId=7200+(Math.abs(hash)%1000000),[y,mo,d]=letter.openDate.split('-').map(Number),at=new Date(y,mo-1,d,9,0,0);
+  if(at<=new Date())return;
+  await LocalNotifications.schedule({notifications:[{id:notificationId,title:'نامه‌ای از خودت برای امروز',body:'نامه‌ای که برای این روز کنار گذاشته بودی، حالا منتظر توست.',schedule:{at,allowWhileIdle:true}}]});
+ }catch(err){console.error(err);toast('نامه ذخیره شد، اما تنظیم اعلان آن انجام نشد.');}
+}
 function settings() {
  return heading('settings','فضای شخصی‌ات را تنظیم کن.')+
  '<section class="content-panel settings-panel"><label>نام تو<input id="name" maxlength="40" value="'+esc(state.name)+'" placeholder="اسمت را بنویس"></label><label>تاریخ تولد</label>'+pickerMarkup('birthday',state.birthday)+'<button class="add-btn" data-save-profile>ذخیره‌ی اطلاعات</button></section>'+
@@ -283,7 +302,7 @@ function settings() {
 }
 const FormDataDate = f => new FormData(f).get('date')?.toString() || '';
 function render() {
- const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():p==='finance'?financePage():p==='vision'?visionPage():p==='achievements'?achievementsPage():p==='reminders'?remindersPage():p==='themes'?themesPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
+ const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():p==='finance'?financePage():p==='vision'?visionPage():p==='achievements'?achievementsPage():p==='reminders'?remindersPage():p==='themes'?themesPage():p==='letters'?lettersPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
  app.innerHTML='<div class="app-shell" data-theme="'+esc(state.theme)+'"><header class="topbar"><div class="brand"><img class="brand-logo" src="/pink-life-mark.svg" alt="" width="39" height="39"><span><b>pink life</b><small>زندگی به سبک تو</small></span></div><button class="avatar-btn" data-go="settings">'+(state.name?esc(state.name[0]):'♡')+'</button></header><main class="main-content"><div class="page-view">'+page+'</div></main><nav class="bottom-nav" aria-label="منوی اصلی">'+nav.map(n=>'<button type="button" class="nav-button '+(state.active===n[0]?'active':'')+'" data-nav="'+n[0]+'" aria-current="'+(state.active===n[0]?'page':'false')+'"><span class="nav-icon">'+n[2]+'</span><small>'+n[1]+'</small><i class="nav-indicator"></i></button>').join('')+'</nav></div>';
 }
 app.addEventListener('submit',async e=>{const f=e.target.closest('#reminder-settings');if(!f)return;e.preventDefault();const fd=new FormData(f);state.reminders={enabled:fd.get('enabled')==='on',time:fd.get('time')||'09:00',tasks:fd.get('tasks')==='on',habits:fd.get('habits')==='on',routines:fd.get('routines')==='on',birthday:fd.get('birthday')==='on'};save();await applyReminders();render();});
@@ -314,7 +333,8 @@ app.addEventListener('submit',e=>{
  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
  const key=f.dataset.form;
   const value=new FormData(f).get('value')?.toString().trim();if(!value&&key!=='selfcare'&&key!=='vision')return;
- if(key==='notes'){const fd=new FormData(f),body=String(fd.get('value')||'').trim(),file=fd.get('image');if(!body)return;const add=image=>{state.notes=state.notes||[];state.notes.push({id:id(),body,category:fd.get('category')||'روزمره',date:fd.get('date')||iso(new Date()),image,archived:false});save();render();toast('یادداشت در دفترت ثبت شد.');};if(file&&file.size){if(file.size>1048576){toast('حجم عکس باید کمتر از ۱ مگابایت باشد.');return;}const reader=new FileReader();reader.onload=()=>add(String(reader.result));reader.onerror=()=>toast('خواندن عکس ناموفق بود.');reader.readAsDataURL(file);}else add('');return;}
+ if(key==='letters'){const fd=new FormData(f),body=String(fd.get('value')||'').trim(),openDate=String(fd.get('openDate')||'');if(!body){toast('متن نامه را بنویس.');return;}if(!openDate){toast('تاریخ بازشدن نامه را انتخاب کن.');return;}if(openDate<=iso(new Date())){toast('برای نامه‌ی آینده باید روزی بعد از امروز انتخاب کنی.');return;}const letter={id:id(),title:String(fd.get('title')||'').trim(),body,openDate,createdAt:iso(new Date())};state.letters=state.letters||[];state.letters.push(letter);save();render();toast('نامه مهر و موم شد.');scheduleLetterNotice(letter);return;}
+  if(key==='notes'){const fd=new FormData(f),body=String(fd.get('value')||'').trim(),file=fd.get('image');if(!body)return;const add=image=>{state.notes=state.notes||[];state.notes.push({id:id(),body,category:fd.get('category')||'روزمره',date:fd.get('date')||iso(new Date()),image,archived:false});save();render();toast('یادداشت در دفترت ثبت شد.');};if(file&&file.size){if(file.size>1048576){toast('حجم عکس باید کمتر از ۱ مگابایت باشد.');return;}const reader=new FileReader();reader.onload=()=>add(String(reader.result));reader.onerror=()=>toast('خواندن عکس ناموفق بود.');reader.readAsDataURL(file);}else add('');return;}
  if(key==='routines'){const fd=new FormData(f);state.routines.push({id:id(),title:value,period:fd.get('period')||'morning',date:fd.get('date')||'',doneDates:[]});save();render();toast('به روتینت اضافه شد.');return;}
  if(key==='vision'){const fd=new FormData(f),title=String(fd.get('title')||'').trim(),file=fd.get('image');if(!title){toast('برای آرزویت یک عنوان بنویس.');return;}const add=image=>{state.vision=state.vision||[];state.vision.push({id:id(),title,note:String(fd.get('note')||'').trim(),image,date:fd.get('date')||iso(new Date())});save();render();toast('آرزویت به تابلو اضافه شد.');};if(file&&file.size){if(file.size>1572864){toast('حجم تصویر باید کمتر از ۱٫۵ مگابایت باشد.');return;}const reader=new FileReader();reader.onload=()=>add(String(reader.result));reader.onerror=()=>toast('خواندن تصویر ناموفق بود.');reader.readAsDataURL(file);}else add('');return;}
  if(key==='finance'){const fd=new FormData(f),amount=Number(fd.get('value'));if(!Number.isFinite(amount)||amount<=0){toast('مبلغ معتبر وارد کن.');return;}state.finance=state.finance||[];state.finance.push({id:id(),type:fd.get('type')||'expense',amount,title:String(fd.get('title')||'').trim(),category:fd.get('category')||'سایر',date:fd.get('date')||iso(new Date())});save();render();toast('تراکنش ثبت شد.');return;}
