@@ -177,3 +177,36 @@ body{
 .main-content{min-height:calc(100vh - 82px)}
 .page-heading{position:relative}
 .page-heading:after{content:'';display:block;width:42px;height:2px;margin-top:13px;border-radius:4px;background:linear-gradient(90deg,#d990b4,#c5a5d9);opacity:.72}
+
+
+/* Interactive Persian calendar */
+.calendar-panel{padding:16px 14px;margin-bottom:14px}
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.calendar-toolbar strong{font-size:14px;color:#70566a}
+.calendar-arrow{width:34px;height:34px;border:1px solid #f1e2eb;background:#fff8fb;border-radius:12px;color:#bd7d9e;font-size:23px;line-height:1}
+.calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-weekdays{margin-bottom:8px}
+.calendar-weekdays span{text-align:center;color:#b59aaa;font-size:10px;padding:5px 0}
+.calendar-day{position:relative;min-width:0;aspect-ratio:1;border:1px solid transparent;border-radius:13px;background:transparent;color:#705d6d;font-size:11px;display:grid;place-items:center;transition:background .2s,border-color .2s,transform .2s}
+.calendar-day.blank{pointer-events:none}
+.calendar-day.today{border-color:#e4b4cb;color:#b66e91;background:#fff8fb}
+.calendar-day.selected{background:linear-gradient(145deg,#e9b0ca,#cba5d8);color:white;box-shadow:0 5px 13px rgba(190,126,165,.2)}
+.calendar-day.has-event:not(.selected){background:#fbf0f6}
+.calendar-day i{position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:#c47fa1}
+.calendar-day.selected i{background:white}
+.calendar-day:active,.calendar-arrow:active{transform:scale(.92)}
+.calendar-legend{display:flex;gap:15px;margin-top:13px;padding-top:12px;border-top:1px solid #f7edf2}
+.calendar-legend span{display:flex;align-items:center;gap:6px;color:#a78e9f;font-size:9px}
+.calendar-legend i{width:7px;height:7px;border-radius:50%;background:#dfabc4}
+.calendar-legend span+span i{background:#c47fa1}
+.selected-day-panel{padding:16px 14px}
+.selected-day-panel .panel-heading h2{font-size:13px;line-height:1.9}
+.event-form{display:flex;gap:8px;margin-top:14px}
+.event-form input{flex:1;min-width:0;border:1px solid #f3e4ec;background:#fff;border-radius:14px;padding:12px;font-size:11px;color:#594657;outline:0}
+.event-form input:focus{border-color:#e4a6c4;box-shadow:0 0 0 3px #f7e2ed}
+.event-form .add-btn{white-space:nowrap}
+.event-list{display:grid;gap:8px}
+.event-row{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:13px;background:#fff8fb;color:#795f71;font-size:11px}
+.event-row>span:nth-child(2){flex:1}
+.event-dot{width:7px;height:7px;border-radius:50%;background:#d795b4}
+@media(max-width:350px){.calendar-weekdays,.calendar-grid{gap:2px}.calendar-day{border-radius:9px;font-size:10px}.event-form{flex-wrap:wrap}.event-form .add-btn{height:40px}}
