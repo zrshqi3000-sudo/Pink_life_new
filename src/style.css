@@ -266,3 +266,30 @@ body{
 .routine-done .routine-check{background:#d99ab8;border-color:#d99ab8;color:#fff}
 .routine-done .routine-name{color:#b29baa;text-decoration:line-through}
 @media(max-width:360px){.routine-form{grid-template-columns:1fr}.routine-form select{grid-column:1}.routine-form .add-btn{grid-column:1}}
+
+
+/* Shared Jalali date picker */
+.date-field{position:relative;min-width:0;width:100%}
+.date-trigger{width:100%;min-height:48px;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #f0e2e9;border-radius:14px;background:linear-gradient(145deg,#fff,#fff9fc);color:#775d70;text-align:right}
+.date-trigger-icon{width:30px;height:30px;display:grid;place-items:center;flex:none;border-radius:10px;background:#f8eaf1;color:#b8799a;font-size:16px}
+.date-trigger-copy{display:grid;gap:2px;min-width:0;flex:1}
+.date-trigger-copy small{font-size:9px;color:#b39aaa}
+.date-trigger-copy strong{font-size:11px;font-weight:600;color:#755a6c}
+.date-trigger-arrow{color:#bd88a4;font-size:17px}
+.date-picker-pop{position:relative;z-index:5;margin-top:8px;padding:12px;border:1px solid #f0e1e9;border-radius:17px;background:#fff;box-shadow:0 12px 30px rgba(111,72,97,.13)}
+.date-picker-pop[hidden]{display:none}
+.picker-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.picker-head strong{font-size:12px;color:#765b6e}
+.picker-head button{width:30px;height:30px;border:1px solid #f1e3eb;border-radius:10px;background:#fff7fb;color:#b77a9b;font-size:20px}
+.picker-weekdays,.picker-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.picker-weekdays{margin-bottom:6px}
+.picker-weekdays span{text-align:center;padding:5px 0;color:#b49aaa;font-size:9px}
+.picker-days button,.picker-days i{aspect-ratio:1;min-width:0;border:1px solid transparent;border-radius:10px;background:transparent;color:#705b6c;font-size:10px;display:grid;place-items:center}
+.picker-days button.today{border-color:#e4b4cb;color:#b66e91;background:#fff8fb}
+.picker-days button:active,.picker-head button:active{transform:scale(.92)}
+.picker-clear{margin-top:10px;padding:7px 10px;border:0;border-radius:9px;background:#fbf0f5;color:#ad7894;font-size:10px}
+.event-form .date-field{flex:1 0 100%}
+.event-form .date-trigger{min-height:42px}
+.add-form .date-field{flex:1 0 100%}
+.journal-form .date-field{margin:8px 0}
+.settings-panel .date-field{margin-top:-7px}
