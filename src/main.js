@@ -183,7 +183,7 @@ app.addEventListener('submit',e=>{
  const key=f.dataset.form;
   const value=new FormData(f).get('value')?.toString().trim();if(!value&&key!=='selfcare')return;
  if(key==='routines'){const fd=new FormData(f);state.routines.push({id:id(),title:value,period:fd.get('period')||'morning',date:fd.get('date')||'',doneDates:[]});save();render();toast('به روتینت اضافه شد.');return;}
- if(key==='selfcare'){const fd=new FormData(f),entryDate=fd.get('date')||iso(new Date()),entry={id:(state.selfcare.find(x=>x.date===entryDate)?.id||id()),date:entryDate,mood:fd.get('mood'),care:fd.getAll('care').map(Number),note:String(fd.get('note')||'').trim()};const index=state.selfcare.findIndex(x=>x.date===entryDate);if(index>=0)state.selfcare[index]=entry;else state.selfcare.push(entry);save();render();toast('گزارش مراقبت امروز ذخیره شد.');return;}
+ if(key==='selfcare'){const fd=new FormData(f),entryDate=fd.get('date')||iso(new Date()),entry={id:(state.selfcare.find(x=>x.date===entryDate)?.id||id()),date:entryDate,mood:fd.get('mood'),care:fd.getAll('care').map(Number),note:String(fd.get('note')||'').trim()};const index=state.selfcare.findIndex(x=>x.date===entryDate);if(index>=0)state.selfcare[index]=entry;else state.selfcare.push(entry);selfcareSelectedDate=entryDate;save();render();toast('گزارش مراقبت ذخیره شد.');return;}
  if(key==='notes')state.notes.push({id:id(),body:value,date:FormDataDate(f)||iso(new Date())});
  else if(key==='events'){const eventDate=FormDataDate(f);if(!eventDate){toast('اول یک روز را انتخاب کن.');return;}state.events.push({id:id(),title:value,date:eventDate});}
  else state[key].push({id:id(),title:value,done:false,date:FormDataDate(f)});
