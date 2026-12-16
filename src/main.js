@@ -205,7 +205,7 @@ app.addEventListener('click',e=>{
 app.addEventListener('submit',e=>{
  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
  const key=f.dataset.form;
-  const value=new FormData(f).get('value')?.toString().trim();if(!value&&key!=='selfcare')return;
+  const value=new FormData(f).get('value')?.toString().trim();if(!value&&key!=='selfcare'&&key!=='vision')return;
  if(key==='routines'){const fd=new FormData(f);state.routines.push({id:id(),title:value,period:fd.get('period')||'morning',date:fd.get('date')||'',doneDates:[]});save();render();toast('به روتینت اضافه شد.');return;}
  if(key==='vision'){const fd=new FormData(f),title=String(fd.get('title')||'').trim(),file=fd.get('image');if(!title){toast('برای آرزویت یک عنوان بنویس.');return;}const add=image=>{state.vision=state.vision||[];state.vision.push({id:id(),title,note:String(fd.get('note')||'').trim(),image,date:fd.get('date')||iso(new Date())});save();render();toast('آرزویت به تابلو اضافه شد.');};if(file&&file.size){if(file.size>1572864){toast('حجم تصویر باید کمتر از ۱٫۵ مگابایت باشد.');return;}const reader=new FileReader();reader.onload=()=>add(String(reader.result));reader.onerror=()=>toast('خواندن تصویر ناموفق بود.');reader.readAsDataURL(file);}else add('');return;}
  if(key==='finance'){const fd=new FormData(f),amount=Number(fd.get('value'));if(!Number.isFinite(amount)||amount<=0){toast('مبلغ معتبر وارد کن.');return;}state.finance=state.finance||[];state.finance.push({id:id(),type:fd.get('type')||'expense',amount,title:String(fd.get('title')||'').trim(),category:fd.get('category')||'سایر',date:fd.get('date')||iso(new Date())});save();render();toast('تراکنش ثبت شد.');return;}
