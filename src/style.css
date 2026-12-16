@@ -66,3 +66,55 @@ body{
   .overview-card:hover,.content-panel:hover{box-shadow:0 14px 34px rgba(157,111,139,.11),inset 0 1px 0 rgba(255,255,255,.95)}
 }
 @keyframes gentlePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 7px rgba(255,255,255,.075)}}
+
+
+/* Balanced art direction: polished glass + dreamy editorial details */
+.hero{
+  background:
+    radial-gradient(ellipse at 78% 18%,rgba(255,255,255,.30),transparent 30%),
+    radial-gradient(ellipse at 12% 92%,rgba(255,216,239,.23),transparent 34%),
+    linear-gradient(132deg,#efabc9 0%,#d98fb8 46%,#b28cc9 100%);
+}
+.hero:before{
+  content:'';
+  position:absolute;
+  z-index:-1;
+  width:190px;height:190px;
+  right:-78px;bottom:-105px;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:50%;
+  box-shadow:0 0 0 17px rgba(255,255,255,.045),0 0 0 36px rgba(255,255,255,.035);
+  animation:floatA 12s ease-in-out infinite;
+  pointer-events:none;
+}
+.hero-kicker{letter-spacing:2.2px;text-shadow:0 1px 9px rgba(91,48,77,.14)}
+.section-title{margin-top:29px}
+.section-title h2,.panel-heading h2{letter-spacing:-.25px}
+.overview-card{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(255,250,253,.78));
+  border-color:rgba(255,255,255,.96);
+}
+.overview-card:after{
+  content:'';
+  position:absolute;
+  width:72px;height:72px;
+  left:-36px;top:-39px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(242,195,218,.22),transparent 70%);
+  pointer-events:none;
+}
+.content-panel{
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(255,251,253,.84));
+  border-color:rgba(255,255,255,.96);
+}
+.quote-panel{
+  background:
+    radial-gradient(circle at 5% 0%,rgba(255,255,255,.9),transparent 42%),
+    linear-gradient(115deg,#f9edf4,#f0ebf8);
+}
+@media(prefers-reduced-motion:no-preference){
+  .round-btn,.avatar-btn,.link-btn,.remove-btn{transition:transform .22s ease,background .22s ease,box-shadow .22s ease}
+  .round-btn:active,.avatar-btn:active,.remove-btn:active{transform:scale(.92)}
+}
