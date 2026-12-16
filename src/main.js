@@ -155,14 +155,27 @@ function tasksPage(){
  '<section class="task-workspace"><div class="task-workspace-head"><div><span class="eyebrow">YOUR PLANNER</span><h2>برنامه‌ی کارها</h2></div><span class="tiny-date">'+faDigits(visible.length)+' مورد</span></div><div class="task-filter-row">'+filterHtml+'</div><div class="content-panel task-table-panel">'+table+'</div></section>';
 }
 let taskFilter='all';
+let habitMonthAnchor=iso(new Date());
+function habitsPage(){
+ const anchor=new Date(habitMonthAnchor+'T12:00:00'),target=jalaliParts(anchor),days=[];
+ const scan=new Date(anchor);scan.setDate(scan.getDate()-20);
+ for(let i=0;i<55;i++){const d=new Date(scan);d.setDate(scan.getDate()+i);const p=jalaliParts(d);if(p.year===target.year&&p.month===target.month)days.push({date:iso(d),day:p.day,weekday:weekdayIndex(d)});}
+ const habits=state.habits||[],totalChecks=habits.reduce((n,h)=>n+(h.doneDates||[]).filter(x=>days.some(d=>d.date===x)).length,0),possible=habits.length*days.length,overall=possible?Math.round(totalChecks/possible*100):0;
+ const dayHeaders=days.map(d=>'<th><span>'+faDigits(d.day)+'</span><small>'+['ش','ی','د','س','چ','پ','ج'][d.weekday]+'</small></th>').join('');
+ const rows=habits.map(h=>{h.doneDates=h.doneDates||[];const count=days.filter(d=>h.doneDates.includes(d.date)).length,pct=days.length?Math.round(count/days.length*100):0;return '<tr><th class="habit-name-cell"><div><strong>'+esc(h.title)+'</strong><small>'+faDigits(count)+' از '+faDigits(days.length)+' روز</small><div class="habit-mini-track"><i style="width:'+pct+'%"></i></div></div><button class="remove-btn" data-remove="habits" data-id="'+h.id+'" aria-label="حذف عادت">×</button></th>'+days.map(d=>'<td><label class="habit-day-check"><input type="checkbox" data-habit-day="'+h.id+'" data-date="'+d.date+'" '+(h.doneDates.includes(d.date)?'checked':'')+' aria-label="'+esc(h.title)+'، '+faDigits(d.day)+'"><span></span></label></td>').join('')+'</tr>';}).join('');
+ return heading('habits','هر عادت را یک‌بار بساز؛ در طول ماه فقط خانه‌ی همان روز را تیک بزن.')+
+ '<section class="habit-month-toolbar"><button type="button" data-habit-month="-1">ماه قبل</button><strong>'+esc(monthFmt.format(anchor))+'</strong><button type="button" data-habit-month="1">ماه بعد</button></section>'+
+ '<section class="habit-month-summary"><div class="habit-main-ring" style="--ring-value:'+overall*3.6+'deg"><div><strong>'+faDigits(overall)+'٪</strong><small>پیشرفت ماه</small></div></div><div><span class="eyebrow">YOUR MONTHLY RHYTHM</span><h2>'+faDigits(totalChecks)+' <small>تیک از '+faDigits(possible)+'</small></h2><p>'+faDigits(habits.length)+' عادت فعال · '+faDigits(days.length)+' روز در این ماه</p></div></section>'+
+ '<form class="add-form habit-create-form" data-form="habits"><input name="value" maxlength="100" required placeholder="عادت تازه، مثلاً نوشیدن ۸ لیوان آب"><button class="add-btn">ساخت عادت <span>＋</span></button></form>'+
+ (habits.length?'<section class="content-panel habit-table-panel"><div class="habit-table-scroll"><table class="habit-month-table"><thead><tr><th class="habit-sticky-head">عادت‌ها</th>'+dayHeaders+'</tr></thead><tbody>'+rows+'</tbody></table></div><p class="habit-table-hint">برای دیدن روزهای بعد، جدول را به چپ و راست بکش.</p></section>':empty('اولین عادتت را فقط یک‌بار بساز؛ جدول ماهانه‌ات اینجا شکل می‌گیرد.'))+
+ (habits.length?'<section class="habit-progress-section"><div class="section-title"><div><span class="eyebrow">HABIT INSIGHTS</span><h2>پیشرفت هر عادت</h2></div></div><div class="habit-progress-grid">'+habits.map(h=>{const count=days.filter(d=>(h.doneDates||[]).includes(d.date)).length,pct=days.length?Math.round(count/days.length*100):0;return '<article class="habit-progress-card"><div class="habit-progress-ring" style="--ring-value:'+pct*3.6+'deg"><strong>'+faDigits(pct)+'٪</strong></div><div><b>'+esc(h.title)+'</b><small>'+faDigits(count)+' روز انجام‌شده</small></div></article>';}).join('')+'</div></section>':'');
+}
 function listPage(k) {
  if(k==='tasks')return tasksPage();
- const data = state[k], labels={habits:'عادتی که می‌خواهی بسازی',goals:'چیزی که دوست داری به آن برسی'};
- const placeholder={habits:'مثلاً: نوشیدن آب',goals:'مثلاً: یادگیری یک مهارت تازه'};
- const form='<form class="add-form" data-form="'+k+'"><input name="value" maxlength="120" required placeholder="'+placeholder[k]+'">'+pickerMarkup('date')+'<button class="add-btn">افزودن <span>＋</span></button></form>';
+ if(k==='habits')return habitsPage();
+ const data=state[k],form='<form class="add-form" data-form="'+k+'"><input name="value" maxlength="120" required placeholder="مثلاً: یادگیری یک مهارت تازه"><button class="add-btn">افزودن <span>＋</span></button></form>';
  const rows=data.map(x=>'<div class="data-row"><span class="row-flower">✳</span><span class="task-name">'+esc(x.title)+'</span><button class="remove-btn" data-remove="'+k+'" data-id="'+x.id+'" aria-label="حذف">×</button></div>').join('');
- const subtitles={habits:'تغییرهای بزرگ از تکرارهای کوچک ساخته می‌شوند.',goals:'آرزوهایت را بنویس تا مسیرشان پیدا شود.'};
- return heading(k,subtitles[k])+form+(rows?'<div class="content-panel data-list">'+rows+'</div>':empty(labels[k]+' را اینجا ثبت کن.'));
+ return heading(k,'آرزوهایت را بنویس تا مسیرشان پیدا شود.')+form+(rows?'<div class="content-panel data-list">'+rows+'</div>':empty('هدفت را اینجا ثبت کن.'));
 }
 
 let journalShowArchive=false,journalQuery='';
@@ -378,6 +391,7 @@ app.addEventListener('submit',e=>{
  if(key==='finance'){const fd=new FormData(f),amount=Number(fd.get('value'));if(!Number.isFinite(amount)||amount<=0){toast('مبلغ معتبر وارد کن.');return;}state.finance=state.finance||[];state.finance.push({id:id(),type:fd.get('type')||'expense',amount,title:String(fd.get('title')||'').trim(),category:fd.get('category')||'سایر',date:fd.get('date')||iso(new Date())});save();render();toast('تراکنش ثبت شد.');return;}
  if(key==='selfcare'){const fd=new FormData(f),entryDate=fd.get('date')||iso(new Date()),entry={id:(state.selfcare.find(x=>x.date===entryDate)?.id||id()),date:entryDate,mood:fd.get('mood'),care:fd.getAll('care').map(Number),note:String(fd.get('note')||'').trim()};const index=state.selfcare.findIndex(x=>x.date===entryDate);if(index>=0)state.selfcare[index]=entry;else state.selfcare.push(entry);selfcareSelectedDate=entryDate;save();render();toast('گزارش مراقبت ذخیره شد.');return;}
  if(key==='events'){const eventDate=FormDataDate(f);if(!eventDate){toast('اول یک روز را انتخاب کن.');return;}state.events.push({id:id(),title:value,date:eventDate});}
+ else if(key==='habits')state.habits.push({id:id(),title:value,doneDates:[]});
  else state[key].push({id:id(),title:value,done:false,date:FormDataDate(f)||iso(new Date()),priority:key==='tasks'?(new FormData(f).get('priority')||'normal'):'normal'});
  save();render();toast('با موفقیت ذخیره شد.');
 });
