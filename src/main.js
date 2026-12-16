@@ -98,7 +98,7 @@ function toast(msg) {
   clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('visible'), 2300);
 }
 const nav = [['home','خانه','⌂'],['tasks','کارها','✓'],['habits','عادت‌ها','✳'],['goals','آرزوها','◇'],['journal','دفتر من','▤'],['more','بیشتر','▦']];
-const title = {home:'خانه‌ی من',tasks:'کارهای من',habits:'عادت‌های من',goals:'آرزوها و هدف‌ها',journal:'دفتر روزانه',more:'همه‌ی بخش‌ها',settings:'تنظیمات',calendar:'تقویم و روزهای خاص',selfcare:'مراقبت از خود',routines:'روتین‌های روزانه',finance:'مدیریت مالی',vision:'تابلوی آرزوها',achievements:'دستاوردها و چالش‌ها',reminders:'یادآوری‌ها و اعلان‌ها'};
+const title = {home:'خانه‌ی من',tasks:'کارهای من',habits:'عادت‌های من',goals:'آرزوها و هدف‌ها',journal:'دفتر روزانه',more:'همه‌ی بخش‌ها',settings:'تنظیمات',calendar:'تقویم و روزهای خاص',selfcare:'مراقبت از خود',routines:'روتین‌های روزانه',finance:'مدیریت مالی',vision:'تابلوی آرزوها',achievements:'دستاوردها و چالش‌ها',reminders:'یادآوری‌ها و اعلان‌ها',themes:'تم‌های پینک لایف'};
 function heading(k, sub) { return '<div class="page-heading"><span class="eyebrow">'+date()+'</span><h1>'+title[k]+'</h1><p>'+sub+'</p></div>'; }
 function empty(msg) { return '<div class="empty"><span class="empty-flower">✳</span><p>'+msg+'</p></div>'; }
 function home() {
@@ -248,9 +248,34 @@ async function applyReminders(){
 }
 
 function more() {
- const items=[['calendar','تقویم و روزهای خاص','▦'],['selfcare','مراقبت از خود','♡'],['routines','روتین‌های روزانه','◷'],['finance','مدیریت مالی','◈'],['vision','تابلوی آرزوها','✧'],['achievements','دستاوردها و چالش‌ها','🏅'],['reminders','یادآوری‌ها و اعلان‌ها','◷'],['settings','تنظیمات و پشتیبان‌گیری','⚙']];
+ const items=[['calendar','تقویم و روزهای خاص','▦'],['selfcare','مراقبت از خود','♡'],['routines','روتین‌های روزانه','◷'],['finance','مدیریت مالی','◈'],['vision','تابلوی آرزوها','✧'],['achievements','دستاوردها و چالش‌ها','🏅'],['reminders','یادآوری‌ها و اعلان‌ها','◷'],['themes','انتخاب تم و دنیای بصری','✧'],['settings','تنظیمات و پشتیبان‌گیری','⚙']];
  return heading('more','هر چیزی که برای زندگی روزمره‌ات نیاز داری.')+'<div class="more-grid">'+items.map(x=>'<button class="more-tile" data-go="'+x[0]+'"><span>'+x[2]+'</span><strong>'+x[1]+'</strong><b>←</b></button>').join('')+'</div>';
 }
+
+const themeCatalog=[
+['pink','پینک لایف','امضای اصلی','صورتی لطیف و شیشه‌های درخشان','pink'],
+['desert-gold','کویر طلایی','طبیعت','شن‌های گرم و افق طلایی','desert'],
+['velvet-forest','جنگل مخملی','طبیعت','مه جنگل و نور لابه‌لای برگ‌ها','forest'],
+['noir-luxe','نوآر لوکس','لوکس','مشکی عمیق و فلز شامپاینی','noir'],
+['cyber-neon','سایبر نئون','فانتزی','شهر آینده و خطوط نور الکتریکی','cyber'],
+['polar-ice','یخ قطبی','طبیعت','یخ شفاف و کریستال‌های سرد','ice'],
+['dark-academia','دارک آکادمیا','ادبی','کتابخانه‌ی قدیمی و چوب تیره','academia'],
+['copper-clay','سفال و مس','هنری','بافت سفال دست‌ساز و مس گرم','clay'],
+['citrus','مرکبات','شاد','زرد لیمویی و نارنجی تابستانی','citrus'],
+['orchid','ارکیده','گل‌ها','بنفش گلبرگ‌ها و باغ سپیده‌دم','orchid'],
+['deep-ocean','اعماق اقیانوس','طبیعت','آبی اقیانوسی و نور زیر آب','ocean'],
+['disney-castle','قلعه‌ی جادویی دیزنی','جهان داستانی','قلعه‌ی افسانه‌ای و آسمان ستاره‌باران','disney'],
+['hogwarts','هاگوارتز','جهان داستانی','سنگ‌های باستانی و پنجره‌های گوتیک','hogwarts'],
+['gotham','شوالیه‌ی گاتهام','جهان داستانی','خط آسمان گاتهام و نورافکن شبانه','gotham'],
+['spider-city','شهر تارها','جهان داستانی','آسمان‌خراش‌های نیویورک و شبکه‌ی تار','spider'],
+['football','استادیوم','ورزشی','چمن مسابقه و نورافکن‌های استادیوم','football'],
+['lavender','اسطوخودوس','آرام','بنفش مه‌آلود و نور عصرگاهی','lavender']
+].map(([id,name,kind,desc,art])=>({id,name,kind,desc,art}));
+function themesPage(){
+ const groups=[['جهان‌های داستانی',themeCatalog.filter(t=>t.kind==='جهان داستانی')],['ده تم هنری قبلی',themeCatalog.filter(t=>['طبیعت','لوکس','فانتزی','ادبی','هنری','شاد','گل‌ها'].includes(t.kind))],['سایر تم‌ها',themeCatalog.filter(t=>['امضای اصلی','ورزشی','آرام'].includes(t.kind))]];
+ return heading('themes','ظاهر پینک لایف را به دنیایی که دوست داری تبدیل کن.')+'<section class="theme-intro"><span class="eyebrow">YOUR OWN UNIVERSE</span><h2>هر تم، یک جهان کامل</h2><p>پس‌زمینه، کارت‌ها، منوها، دکمه‌ها و جزئیات صفحات با هم هماهنگ می‌شوند.</p></section>'+groups.map(([label,items])=>'<section class="theme-section"><div class="section-title"><div><span class="eyebrow">PINK LIFE WORLDS</span><h2>'+label+'</h2></div></div><div class="theme-grid">'+items.map(t=>'<button type="button" class="theme-card theme-art-'+t.art+(state.theme===t.id?' selected':'')+'" data-theme-choice="'+t.id+'"><span class="theme-artwork"><i></i><b></b><em></em></span><span class="theme-card-copy"><small>'+t.kind+'</small><strong>'+t.name+'</strong><span>'+t.desc+'</span></span><span class="theme-select">'+(state.theme===t.id?'فعال است':'انتخاب تم')+'</span></button>').join('')+'</div></section>').join('');
+}
+
 function settings() {
  return heading('settings','فضای شخصی‌ات را تنظیم کن.')+
  '<section class="content-panel settings-panel"><label>نام تو<input id="name" maxlength="40" value="'+esc(state.name)+'" placeholder="اسمت را بنویس"></label><label>تاریخ تولد</label>'+pickerMarkup('birthday',state.birthday)+'<button class="add-btn" data-save-profile>ذخیره‌ی اطلاعات</button></section>'+
@@ -258,11 +283,13 @@ function settings() {
 }
 const FormDataDate = f => new FormData(f).get('date')?.toString() || '';
 function render() {
- const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():p==='finance'?financePage():p==='vision'?visionPage():p==='achievements'?achievementsPage():p==='reminders'?remindersPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
+ const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():p==='finance'?financePage():p==='vision'?visionPage():p==='achievements'?achievementsPage():p==='reminders'?remindersPage():p==='themes'?themesPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
  app.innerHTML='<div class="app-shell" data-theme="'+esc(state.theme)+'"><header class="topbar"><div class="brand"><img class="brand-logo" src="/pink-life-mark.svg" alt="" width="39" height="39"><span><b>pink life</b><small>زندگی به سبک تو</small></span></div><button class="avatar-btn" data-go="settings">'+(state.name?esc(state.name[0]):'♡')+'</button></header><main class="main-content"><div class="page-view">'+page+'</div></main><nav class="bottom-nav" aria-label="منوی اصلی">'+nav.map(n=>'<button type="button" class="nav-button '+(state.active===n[0]?'active':'')+'" data-nav="'+n[0]+'" aria-current="'+(state.active===n[0]?'page':'false')+'"><span class="nav-icon">'+n[2]+'</span><small>'+n[1]+'</small><i class="nav-indicator"></i></button>').join('')+'</nav></div>';
 }
 app.addEventListener('submit',async e=>{const f=e.target.closest('#reminder-settings');if(!f)return;e.preventDefault();const fd=new FormData(f);state.reminders={enabled:fd.get('enabled')==='on',time:fd.get('time')||'09:00',tasks:fd.get('tasks')==='on',habits:fd.get('habits')==='on',routines:fd.get('routines')==='on',birthday:fd.get('birthday')==='on'};save();await applyReminders();render();});
 app.addEventListener('click',e=>{
+ const themeChoice=e.target.closest('[data-theme-choice]');
+ if(themeChoice){state.theme=themeChoice.dataset.themeChoice;save();render();toast('تم تازه فعال شد.');return;}
  const go=e.target.closest('[data-go],[data-nav]');
  if(go){state.active=go.dataset.go||go.dataset.nav;save();render();return;}
  const openPicker=e.target.closest('[data-date-trigger]');
