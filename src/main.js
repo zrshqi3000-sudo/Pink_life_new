@@ -36,8 +36,8 @@ function home() {
  <div class="section-title"><div><span class="eyebrow">YOUR DAY</span><h2>نمای امروز</h2></div><span class="tiny-date">امروز</span></div>
  <div class="overview-grid">
   <article class="overview-card progress-card"><div class="progress-ring" style="--progress:${pct*3.6}deg"><div><strong>${pct}٪</strong><small>پیشرفت امروز</small></div></div><span class="card-foot">${done} کار انجام‌شده</span></article>
-  <article class="overview-card"><span class="mini-icon pink-icon">✓</span><strong class="metric">'+pending+'</strong><span class="metric-label">کار باقی‌مانده</span><span class="card-foot">قدم بعدی منتظر توست</span></article>
-  <article class="overview-card"><span class="mini-icon lilac-icon">✳</span><strong class="metric">'+state.habits.length+'</strong><span class="metric-label">عادت فعال</span><span class="card-foot">هر روز کمی بهتر</span></article>
+  <article class="overview-card"><span class="mini-icon pink-icon">✓</span><strong class="metric">${pending}</strong><span class="metric-label">کار باقی‌مانده</span><span class="card-foot">قدم بعدی منتظر توست</span></article>
+  <article class="overview-card"><span class="mini-icon lilac-icon">✳</span><strong class="metric">${state.habits.length}</strong><span class="metric-label">عادت فعال</span><span class="card-foot">هر روز کمی بهتر</span></article>
  </div>
  <section class="content-panel">
   <div class="panel-heading"><div><span class="eyebrow">TO DO</span><h2>کارهای امروز</h2></div><button class="link-btn" data-go="tasks">همه‌ی کارها ←</button></div>
