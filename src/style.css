@@ -293,3 +293,5 @@ body{
 .add-form .date-field{flex:1 0 100%}
 .journal-form .date-field{margin:8px 0}
 .settings-panel .date-field{margin-top:-7px}
+
+.brand-logo{width:39px;height:39px;object-fit:contain;border-radius:13px;filter:drop-shadow(0 5px 11px rgba(211,126,169,.18))}.brand{gap:10px}
