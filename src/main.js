@@ -233,7 +233,7 @@ async function applyReminders(){
   if(!r.enabled){toast('یادآوری‌ها خاموش شدند.');return;}
   const [hour,minute]=String(r.time||'09:00').split(':').map(Number);
   const notifications=[];
-  const daily=(id,title,body)=>notifications.push({id,title,body,schedule:{on:{hour,minute},allowWhileIdle:true},smallIcon:'ic_stat_icon_config_sample'});
+  const daily=(id,title,body)=>notifications.push({id,title,body,schedule:{on:{hour,minute},allowWhileIdle:true}});
   if(r.tasks)daily(7101,'وقت کارهای کوچکت رسیده','یک قدم کوچک هم می‌تواند روزت را جلو ببرد. 🌷');
   if(r.habits)daily(7102,'به عادت‌هایت سر بزن','برای ساختن تداوم، همین امروز کافی است.');
   if(r.routines)daily(7103,'زمان روتین توست','چند دقیقه برای خودت کنار بگذار.');
