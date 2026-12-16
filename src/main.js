@@ -66,12 +66,13 @@ function routinesPage(){
   (items.length?'<div class="routine-list">'+items.map(x=>{const done=(x.doneDates||[]).includes(today);return '<div class="routine-row '+(done?'routine-done':'')+'"><label><input type="checkbox" data-routine-toggle="'+x.id+'" '+(done?'checked':'')+'><span class="routine-check">✓</span><span class="routine-name">'+esc(x.title)+'</span></label><button class="remove-btn" data-remove="routines" data-id="'+x.id+'" aria-label="حذف روتین">×</button></div>';}).join('')+'</div>':empty('هنوز موردی برای این روتین نساختی.'))+'</section>';
  }).join('');
  return heading('routines','برای روزهایت ریتمی بساز که با زندگی خودت جور باشد.')+
- '<section class="content-panel routine-create"><div class="panel-heading"><div><span class="eyebrow">BUILD YOUR RHYTHM</span><h2>روتین تازه بساز</h2></div></div><form class="routine-form" data-form="routines"><input name="value" maxlength="100" required placeholder="مثلاً: ده دقیقه مطالعه یا مرتب‌کردن اتاق"><select name="period"><option value="morning">روتین صبح</option><option value="evening">روتین شب</option><option value="anytime">هر زمان</option></select><button class="add-btn" type="submit">افزودن به روتین <span>＋</span></button></form></section>'+
+ '<section class="content-panel routine-create"><div class="panel-heading"><div><span class="eyebrow">BUILD YOUR RHYTHM</span><h2>روتین تازه بساز</h2></div></div><form class="routine-form" data-form="routines"><input name="value" maxlength="100" required placeholder="مثلاً: ده دقیقه مطالعه یا مرتب‌کردن اتاق"><select name="period"><option value="morning">روتین صبح</option><option value="evening">روتین شب</option><option value="anytime">هر زمان</option></select>'+pickerMarkup('date')+'<button class="add-btn" type="submit">افزودن به روتین <span>＋</span></button></form></section>'+
  '<div class="routine-groups">'+cards+'</div>';
 }
 
+let selfcareSelectedDate=iso(new Date());
 function selfcarePage(){
- const today=iso(new Date()), todayLog=(state.selfcare||[]).find(x=>x.date===today);
+ const today=selfcareSelectedDate, todayLog=(state.selfcare||[]).find(x=>x.date===today);
  const moods=[['great','عالی','☀'],['good','خوب','☼'],['okay','معمولی','◒'],['low','بی‌حوصله','☁'],['hard','روز سختی دارم','☂']];
  const careItems=['نوشیدن آب کافی','غذای کامل و مقوی','کمی حرکت یا پیاده‌روی','استراحت و خواب کافی','چند دقیقه آرامش و تنفس','رسیدگی به پوست و بهداشت'];
  const selected=new Set(todayLog?.care||[]);
@@ -80,7 +81,7 @@ function selfcarePage(){
  const history=[...(state.selfcare||[])].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,14);
  return heading('selfcare','حال خودت را ثبت کن؛ مراقبت‌های کوچک هم مهم‌اند.')+
  '<form class="selfcare-form" data-form="selfcare">'+pickerMarkup('date',todayLog?.date||today)+
- '<section class="content-panel mood-panel"><div class="panel-heading"><div><span class="eyebrow">HOW ARE YOU?</span><h2>امروز چه حسی داری؟</h2></div><span class="selfcare-date">'+esc(date())+'</span></div><div class="mood-options">'+moodOptions+'</div></section>'+
+ '<section class="content-panel mood-panel"><div class="panel-heading"><div><span class="eyebrow">HOW ARE YOU?</span><h2>امروز چه حسی داری؟</h2></div><span class="selfcare-date">'+esc(jalaliDateLabel(today))+'</span></div><div class="mood-options">'+moodOptions+'</div></section>'+
  '<section class="content-panel care-panel"><div class="panel-heading"><div><span class="eyebrow">GENTLE CARE</span><h2>امروز از خودت مراقبت کردی؟</h2></div></div><div class="care-options">'+careOptions+'</div></section>'+
  '<section class="content-panel care-note-panel"><label for="care-note">چیزی هست که بخواهی درباره‌ی امروزت بنویسی؟</label><textarea id="care-note" name="note" maxlength="700" placeholder="بدون قضاوت، حال و هوایت را بنویس...">'+esc(todayLog?.note||'')+'</textarea><button class="add-btn" type="submit">ذخیره‌ی حال امروز <span>♡</span></button></section></form>'+
  '<section class="selfcare-history"><div class="section-title"><div><span class="eyebrow">YOUR JOURNEY</span><h2>رد پای مراقبتت</h2></div></div>'+
