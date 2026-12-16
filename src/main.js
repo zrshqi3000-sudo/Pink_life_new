@@ -18,7 +18,7 @@ function toast(msg) {
   clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('visible'), 2300);
 }
 const nav = [['home','خانه','⌂'],['tasks','کارها','✓'],['habits','عادت‌ها','✳'],['goals','آرزوها','◇'],['journal','دفتر من','▤'],['more','بیشتر','•••']];
-const title = {home:'خانه‌ی من',tasks:'کارهای من',habits:'عادت‌های من',goals:'آرزوها و هدف‌ها',journal:'دفتر روزانه',more:'همه‌ی بخش‌ها',settings:'تنظیمات'};
+const title = {home:'خانه‌ی من',tasks:'کارهای من',habits:'عادت‌های من',goals:'آرزوها و هدف‌ها',journal:'دفتر روزانه',more:'همه‌ی بخش‌ها',settings:'تنظیمات',calendar:'تقویم و روزهای خاص',selfcare:'مراقبت از خود',routines:'روتین‌های روزانه',finance:'مدیریت مالی',vision:'تابلوی آرزوها'};
 function heading(k, sub) { return '<div class="page-heading"><span class="eyebrow">'+date()+'</span><h1>'+title[k]+'</h1><p>'+sub+'</p></div>'; }
 function empty(msg) { return '<div class="empty"><span class="empty-flower">✳</span><p>'+msg+'</p></div>'; }
 function home() {
@@ -35,7 +35,7 @@ function home() {
  ${birthday?'<div class="birthday">تولدت مبارک! امیدوارم سال تازه‌ی زندگی‌ات پر از اتفاق‌های روشن باشد. 🎂</div>':''}
  <div class="section-title"><div><span class="eyebrow">YOUR DAY</span><h2>نمای امروز</h2></div><span class="tiny-date">امروز</span></div>
  <div class="overview-grid">
-  <article class="overview-card progress-card"><div class="progress-ring" style="--progress:'+pct*3.6+'deg"><div><strong>'+pct+'٪</strong><small>پیشرفت امروز</small></div></div><span class="card-foot">'+done+' کار انجام‌شده</span></article>
+  <article class="overview-card progress-card"><div class="progress-ring" style="--progress:${pct*3.6}deg"><div><strong>${pct}٪</strong><small>پیشرفت امروز</small></div></div><span class="card-foot">${done} کار انجام‌شده</span></article>
   <article class="overview-card"><span class="mini-icon pink-icon">✓</span><strong class="metric">'+pending+'</strong><span class="metric-label">کار باقی‌مانده</span><span class="card-foot">قدم بعدی منتظر توست</span></article>
   <article class="overview-card"><span class="mini-icon lilac-icon">✳</span><strong class="metric">'+state.habits.length+'</strong><span class="metric-label">عادت فعال</span><span class="card-foot">هر روز کمی بهتر</span></article>
  </div>
