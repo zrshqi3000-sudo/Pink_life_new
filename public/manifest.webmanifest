@@ -1,0 +1,20 @@
+{
+  "name": "پینک لایف",
+  "short_name": "پینک لایف",
+  "description": "همراه شخصی تو برای ساختن روزهایی قشنگ‌تر",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff7fb",
+  "theme_color": "#f9d8e9",
+  "icons": [
+    {
+      "src": "/pink-life-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
