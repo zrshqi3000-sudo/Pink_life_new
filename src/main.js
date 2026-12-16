@@ -97,8 +97,8 @@ function toast(msg) {
   el.textContent = msg; el.classList.add('visible');
   clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('visible'), 2300);
 }
-const nav = [['home','خانه','⌂'],['tasks','کارها','✓'],['habits','عادت‌ها','✳'],['goals','آرزوها','◇'],['journal','دفتر من','▤'],['more','بیشتر','▦']];
-const title = {home:'خانه‌ی من',tasks:'کارهای من',habits:'عادت‌های من',goals:'آرزوها و هدف‌ها',journal:'دفتر روزانه',more:'همه‌ی بخش‌ها',settings:'تنظیمات',calendar:'تقویم و روزهای خاص',selfcare:'مراقبت از خود',routines:'روتین‌های روزانه',finance:'مدیریت مالی',vision:'تابلوی آرزوها',achievements:'دستاوردها و چالش‌ها',reminders:'یادآوری‌ها و اعلان‌ها',themes:'تم‌های پینک لایف',letters:'نامه‌ای به آینده'};
+const nav = [['home','خانه','⌂'],['tasks','کارها','✓'],['habits','عادت‌ها','✳'],['goals','آرزوها','◇'],['journal','دفتر من','▤'],['timer','تایمر','◷'],['more','بیشتر','▦']];
+const title = {home:'خانه‌ی من',tasks:'پلنر کارها',timer:'تایمر تمرکز',habits:'عادت‌های من',goals:'آرزوها و هدف‌ها',journal:'دفتر روزانه',more:'همه‌ی بخش‌ها',settings:'تنظیمات',calendar:'تقویم و روزهای خاص',selfcare:'مراقبت از خود',routines:'روتین‌های روزانه',finance:'مدیریت مالی',vision:'تابلوی آرزوها',achievements:'دستاوردها و چالش‌ها',reminders:'یادآوری‌ها و اعلان‌ها',themes:'تم‌های پینک لایف',letters:'نامه‌ای به آینده'};
 function heading(k, sub) { return '<div class="page-heading"><span class="eyebrow">'+date()+'</span><h1>'+title[k]+'</h1><p>'+sub+'</p></div>'; }
 function empty(msg) { return '<div class="empty"><span class="empty-flower">✳</span><p>'+msg+'</p></div>'; }
 function home() {
@@ -134,12 +134,34 @@ function home() {
  </section>
  <section class="quote-panel"><span class="quote-mark">“</span><p>قرار نیست همه‌چیز را امروز کامل کنی؛ فقط کافی‌ست از خودت جا نمانی.</p><span class="quote-line"></span></section>`;
 }
+function tasksPage(){
+ const items=[...(state.tasks||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const today=iso(new Date()),done=items.filter(x=>x.done).length;
+ const overdue=items.filter(x=>!x.done&&x.date&&x.date<today).length;
+ const visible=items.filter(x=>{
+  if(taskFilter==='today')return (x.date||today)===today;
+  if(taskFilter==='upcoming')return !x.done&&(x.date||today)>today;
+  if(taskFilter==='done')return !!x.done;
+  if(taskFilter==='overdue')return !x.done&&x.date&&x.date<today;
+  return true;
+ });
+ const form='<form class="add-form task-create-form" data-form="tasks"><input name="value" maxlength="120" required placeholder="مثلاً: ۲۰ دقیقه مطالعه"><div class="task-create-meta">'+pickerMarkup('date',today)+'<select name="priority" aria-label="اولویت"><option value="normal">اولویت عادی</option><option value="high">مهم</option><option value="low">کم‌اولویت</option></select></div><button class="add-btn">افزودن به برنامه <span>＋</span></button></form>';
+ const filters=[['all','همه'],['today','امروز'],['upcoming','آینده'],['overdue','عقب‌افتاده'],['done','انجام‌شده']];
+ const filterHtml=filters.map(([v,label])=>'<button type="button" class="task-filter '+(taskFilter===v?'active':'')+'" data-task-filter="'+v+'">'+label+(v==='overdue'&&overdue?' · '+faDigits(overdue):'')+'</button>').join('');
+ const table=visible.length?'<div class="task-table-wrap"><table class="task-table"><thead><tr><th>وضعیت</th><th>عنوان کار</th><th>تاریخ</th><th>اولویت</th><th>مدیریت</th></tr></thead><tbody>'+visible.map(x=>'<tr class="'+(x.done?'task-table-done':'')+'"><td><input type="checkbox" data-task="'+x.id+'" '+(x.done?'checked':'')+' aria-label="تغییر وضعیت"></td><td><span class="task-table-title">'+esc(x.title)+'</span></td><td>'+esc(x.date?jalaliDateLabel(x.date):'بدون تاریخ')+'</td><td><span class="priority-pill priority-'+esc(x.priority||'normal')+'">'+({high:'مهم',normal:'عادی',low:'کم'}[x.priority||'normal'])+'</span></td><td><button type="button" class="soft-mini" data-edit-task="'+x.id+'">ویرایش</button> <button type="button" class="remove-btn" data-remove="tasks" data-id="'+x.id+'" aria-label="حذف">×</button></td></tr>').join('')+'</tbody></table></div>':empty(taskFilter==='overdue'?'هیچ کار عقب‌افتاده‌ای نداری. آفرین!':'برای این فیلتر کاری پیدا نشد. یک کار تازه اضافه کن.');
+ return heading('tasks','برنامه‌ات را یک‌جا ببین، اولویت بده و قدم‌به‌قدم جلو برو.')+
+ '<section class="task-summary-strip"><article><strong>'+faDigits(items.length)+'</strong><span>همه‌ی کارها</span></article><article><strong>'+faDigits(items.length-done)+'</strong><span>باقی‌مانده</span></article><article><strong>'+faDigits(done)+'</strong><span>انجام‌شده</span></article><article><strong>'+faDigits(overdue)+'</strong><span>عقب‌افتاده</span></article></section>'+
+ '<section class="content-panel task-create-panel"><div class="panel-heading"><div><span class="eyebrow">PLAN YOUR DAY</span><h2>کار تازه‌ای به برنامه اضافه کن</h2></div></div>'+form+'</section>'+
+ '<section class="task-workspace"><div class="task-workspace-head"><div><span class="eyebrow">YOUR PLANNER</span><h2>برنامه‌ی کارها</h2></div><span class="tiny-date">'+faDigits(visible.length)+' مورد</span></div><div class="task-filter-row">'+filterHtml+'</div><div class="content-panel task-table-panel">'+table+'</div></section>';
+}
+let taskFilter='all';
 function listPage(k) {
- const data = state[k], labels={tasks:'کار جدیدی که می‌خواهی انجام بدهی',habits:'عادتی که می‌خواهی بسازی',goals:'چیزی که دوست داری به آن برسی'};
- const placeholder={tasks:'مثلاً: ۲۰ دقیقه مطالعه',habits:'مثلاً: نوشیدن آب',goals:'مثلاً: یادگیری یک مهارت تازه'};
+ if(k==='tasks')return tasksPage();
+ const data = state[k], labels={habits:'عادتی که می‌خواهی بسازی',goals:'چیزی که دوست داری به آن برسی'};
+ const placeholder={habits:'مثلاً: نوشیدن آب',goals:'مثلاً: یادگیری یک مهارت تازه'};
  const form='<form class="add-form" data-form="'+k+'"><input name="value" maxlength="120" required placeholder="'+placeholder[k]+'">'+pickerMarkup('date')+'<button class="add-btn">افزودن <span>＋</span></button></form>';
- const rows=data.map(x=>'<div class="data-row">'+(k==='tasks'?'<label class="task-row"><input type="checkbox" data-task="'+x.id+'" '+(x.done?'checked':'')+'><span class="task-check"></span><span class="task-name '+(x.done?'is-done':'')+'">'+esc(x.title)+'</span></label>':'<span class="row-flower">✳</span><span class="task-name">'+esc(x.title)+'</span>')+'<button class="remove-btn" data-remove="'+k+'" data-id="'+x.id+'" aria-label="حذف">×</button></div>').join('');
- const subtitles={tasks:'کارهایت را از ذهن بیرون بیاور و مرتب کن.',habits:'تغییرهای بزرگ از تکرارهای کوچک ساخته می‌شوند.',goals:'آرزوهایت را بنویس تا مسیرشان پیدا شود.'};
+ const rows=data.map(x=>'<div class="data-row"><span class="row-flower">✳</span><span class="task-name">'+esc(x.title)+'</span><button class="remove-btn" data-remove="'+k+'" data-id="'+x.id+'" aria-label="حذف">×</button></div>').join('');
+ const subtitles={habits:'تغییرهای بزرگ از تکرارهای کوچک ساخته می‌شوند.',goals:'آرزوهایت را بنویس تا مسیرشان پیدا شود.'};
  return heading(k,subtitles[k])+form+(rows?'<div class="content-panel data-list">'+rows+'</div>':empty(labels[k]+' را اینجا ثبت کن.'));
 }
 
@@ -248,7 +270,7 @@ async function applyReminders(){
 }
 
 function more() {
- const items=[['calendar','تقویم و روزهای خاص','▦'],['selfcare','مراقبت از خود','♡'],['routines','روتین‌های روزانه','◷'],['finance','مدیریت مالی','◈'],['vision','تابلوی آرزوها','✧'],['achievements','دستاوردها و چالش‌ها','🏅'],['reminders','یادآوری‌ها و اعلان‌ها','◷'],['themes','انتخاب تم و دنیای بصری','✧'],['letters','نامه‌ای به آینده','✉'],['settings','تنظیمات و پشتیبان‌گیری','⚙']];
+ const items=[['calendar','تقویم و روزهای خاص','▦'],['selfcare','مراقبت از خود','♡'],['routines','روتین‌های روزانه','◷'],['finance','مدیریت مالی','◈'],['vision','تابلوی آرزوها','✧'],['achievements','دستاوردها و چالش‌ها','🏅'],['reminders','یادآوری‌ها و اعلان‌ها','◷'],['themes','انتخاب تم و دنیای بصری','✧'],['letters','نامه‌ای به آینده','✉'],['settings','تنظیمات و پشتیبان‌گیری','⚙'],['timer','تایمر تمرکز','◷']];
  return heading('more','هر چیزی که برای زندگی روزمره‌ات نیاز داری.')+'<div class="more-grid">'+items.map(x=>'<button class="more-tile" data-go="'+x[0]+'"><span>'+x[2]+'</span><strong>'+x[1]+'</strong><b>←</b></button>').join('')+'</div>';
 }
 
@@ -301,12 +323,28 @@ function settings() {
  '<section class="content-panel"><div class="panel-heading"><h2>پشتیبان اطلاعات</h2></div><p class="muted">اطلاعاتت را در یک فایل نگه دار و هر زمان خواستی برگردان.</p><div class="button-pair"><button class="soft-btn" data-export>دریافت پشتیبان</button><button class="soft-btn" data-import>بازیابی پشتیبان</button></div><input hidden type="file" id="backup" accept=".json,application/json"></section>';
 }
 const FormDataDate = f => new FormData(f).get('date')?.toString() || '';
+let timerMinutes=25,timerRemaining=1500,timerInterval=null,timerRunning=false;
+function timerPage(){
+ const mins=Math.floor(timerRemaining/60),secs=timerRemaining%60,progress=timerMinutes?((timerMinutes*60-timerRemaining)/(timerMinutes*60))*100:0;
+ return heading('timer','برای یک کار، یک بازه‌ی آرام و بی‌حواس‌پرتی کنار بگذار.')+
+ '<section class="content-panel focus-timer"><span class="eyebrow">FOCUS SESSION</span><div class="timer-dial" style="--timer-progress:'+progress+'%"><div><strong id="timer-display">'+faDigits(String(mins).padStart(2,'0'))+':'+faDigits(String(secs).padStart(2,'0'))+'</strong><small>'+(timerRunning?'در حال تمرکز':'زمان برای خودت')+'</small></div></div><div class="timer-presets"><button type="button" data-timer-minutes="15">۱۵ دقیقه</button><button type="button" data-timer-minutes="25">۲۵ دقیقه</button><button type="button" data-timer-minutes="45">۴۵ دقیقه</button><button type="button" data-timer-minutes="60">۶۰ دقیقه</button></div><div class="timer-actions"><button type="button" class="add-btn" data-timer-start>شروع یا ادامه تمرکز</button><button type="button" class="soft-btn" data-timer-pause>مکث</button><button type="button" class="soft-btn" data-timer-reset>شروع دوباره</button></div><p class="muted">در این زمان فقط روی یک قدم کوچک تمرکز کن.</p></section>';
+}
+function stopFocusTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}timerRunning=false;}
 function render() {
- const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():p==='finance'?financePage():p==='vision'?visionPage():p==='achievements'?achievementsPage():p==='reminders'?remindersPage():p==='themes'?themesPage():p==='letters'?lettersPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
+ const p=state.active, page = p==='home'?home():p==='timer'?timerPage():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():p==='finance'?financePage():p==='vision'?visionPage():p==='achievements'?achievementsPage():p==='reminders'?remindersPage():p==='themes'?themesPage():p==='letters'?lettersPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
  app.innerHTML='<div class="app-shell" data-theme="'+esc(state.theme)+'"><header class="topbar"><div class="brand"><img class="brand-logo" src="/pink-life-mark.svg" alt="" width="39" height="39"><span><b>pink life</b><small>زندگی به سبک تو</small></span></div><button class="avatar-btn" data-go="settings">'+(state.name?esc(state.name[0]):'♡')+'</button></header><main class="main-content"><div class="page-view">'+page+'</div></main><nav class="bottom-nav" aria-label="منوی اصلی">'+nav.map(n=>'<button type="button" class="nav-button '+(state.active===n[0]?'active':'')+'" data-nav="'+n[0]+'" aria-current="'+(state.active===n[0]?'page':'false')+'"><span class="nav-icon">'+n[2]+'</span><small>'+n[1]+'</small><i class="nav-indicator"></i></button>').join('')+'</nav></div>';
 }
 app.addEventListener('submit',async e=>{const f=e.target.closest('#reminder-settings');if(!f)return;e.preventDefault();const fd=new FormData(f);state.reminders={enabled:fd.get('enabled')==='on',time:fd.get('time')||'09:00',tasks:fd.get('tasks')==='on',habits:fd.get('habits')==='on',routines:fd.get('routines')==='on',birthday:fd.get('birthday')==='on'};save();await applyReminders();render();});
 app.addEventListener('click',e=>{
+ const taskFilterButton=e.target.closest('[data-task-filter]');
+ if(taskFilterButton){taskFilter=taskFilterButton.dataset.taskFilter;render();return;}
+ const editTask=e.target.closest('[data-edit-task]');
+ if(editTask){const task=state.tasks.find(x=>x.id===editTask.dataset.editTask);if(task){const next=prompt('عنوان تازه‌ی کار:',task.title);if(next!==null&&next.trim()){task.title=next.trim();save();render();toast('کار ویرایش شد.');}}return;}
+ const timerPreset=e.target.closest('[data-timer-minutes]');
+ if(timerPreset&&!timerRunning){timerMinutes=Number(timerPreset.dataset.timerMinutes);timerRemaining=timerMinutes*60;render();return;}
+ if(e.target.closest('[data-timer-start]')){if(!timerRunning){timerRunning=true;timerInterval=setInterval(()=>{if(timerRemaining>0){timerRemaining--;const display=document.querySelector('#timer-display');if(display)display.textContent=faDigits(String(Math.floor(timerRemaining/60)).padStart(2,'0'))+':'+faDigits(String(timerRemaining%60)).padStart(2,'0');}else{stopFocusTimer();toast('زمان تمرکزت تمام شد. کمی استراحت کن.');render();}},1000);render();}return;}
+ if(e.target.closest('[data-timer-pause]')){stopFocusTimer();render();return;}
+ if(e.target.closest('[data-timer-reset]')){stopFocusTimer();timerRemaining=timerMinutes*60;render();return;}
  const themeChoice=e.target.closest('[data-theme-choice]');
  if(themeChoice){state.theme=themeChoice.dataset.themeChoice;save();render();toast('تم تازه فعال شد.');return;}
  const go=e.target.closest('[data-go],[data-nav]');
@@ -340,7 +378,7 @@ app.addEventListener('submit',e=>{
  if(key==='finance'){const fd=new FormData(f),amount=Number(fd.get('value'));if(!Number.isFinite(amount)||amount<=0){toast('مبلغ معتبر وارد کن.');return;}state.finance=state.finance||[];state.finance.push({id:id(),type:fd.get('type')||'expense',amount,title:String(fd.get('title')||'').trim(),category:fd.get('category')||'سایر',date:fd.get('date')||iso(new Date())});save();render();toast('تراکنش ثبت شد.');return;}
  if(key==='selfcare'){const fd=new FormData(f),entryDate=fd.get('date')||iso(new Date()),entry={id:(state.selfcare.find(x=>x.date===entryDate)?.id||id()),date:entryDate,mood:fd.get('mood'),care:fd.getAll('care').map(Number),note:String(fd.get('note')||'').trim()};const index=state.selfcare.findIndex(x=>x.date===entryDate);if(index>=0)state.selfcare[index]=entry;else state.selfcare.push(entry);selfcareSelectedDate=entryDate;save();render();toast('گزارش مراقبت ذخیره شد.');return;}
  if(key==='events'){const eventDate=FormDataDate(f);if(!eventDate){toast('اول یک روز را انتخاب کن.');return;}state.events.push({id:id(),title:value,date:eventDate});}
- else state[key].push({id:id(),title:value,done:false,date:FormDataDate(f)});
+ else state[key].push({id:id(),title:value,done:false,date:FormDataDate(f)||iso(new Date()),priority:key==='tasks'?(new FormData(f).get('priority')||'normal'):'normal'});
  save();render();toast('با موفقیت ذخیره شد.');
 });
 app.addEventListener('input',e=>{if(e.target.matches('[data-journal-search]')){journalQuery=e.target.value;const cursor=e.target.selectionStart;render();const field=app.querySelector('[data-journal-search]');field.focus();field.setSelectionRange(cursor,cursor);}});
