@@ -1,7 +1,7 @@
 import './style.css';
 
 const KEY = 'pink-life-v1';
-const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], selfcare: [], theme: 'pink' };
+const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], selfcare: [], routines: [], theme: 'pink' };
 let state;
 try { state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
 catch { state = { ...defaults }; }
@@ -36,6 +36,21 @@ function calendarPage(){
  '<section class="content-panel selected-day-panel"><div class="panel-heading"><div><span class="eyebrow">YOUR MOMENT</span><h2>'+esc(selectedLabel||'یک روز را انتخاب کن')+'</h2></div></div>'+
  (selectedEvents.length?'<div class="event-list">'+selectedEvents.map(x=>'<div class="event-row"><span class="event-dot"></span><span>'+esc(x.title)+'</span><button class="remove-btn" data-remove="events" data-id="'+x.id+'">×</button></div>').join('')+'</div>':empty('برای این روز هنوز مناسبتی ثبت نکردی.'))+
  '<form class="event-form" data-form="events"><input type="hidden" name="date" value="'+esc(selected)+'"><input name="value" maxlength="100" required placeholder="نام روز یا مناسبت..."><button class="add-btn">ثبت روز <span>＋</span></button></form></section>';
+}
+
+
+function routinesPage(){
+ const routines=state.routines||[];
+ const today=iso(new Date());
+ const groups=[['morning','روتین صبح','شروع آرام و آگاهانه‌ی روز'],['evening','روتین شب','پایان روز با کمی رسیدگی به خودت'],['anytime','هر زمان','کارهایی که در هر ساعتی می‌توانی انجام بدهی']];
+ const cards=groups.map(([key,label,sub])=>{
+  const items=routines.filter(x=>x.period===key);
+  return '<section class="content-panel routine-group"><div class="panel-heading"><div><span class="eyebrow">'+(key==='morning'?'GOOD MORNING':key==='evening'?'SLOW EVENING':'YOUR RHYTHM')+'</span><h2>'+label+'</h2><p class="routine-subtitle">'+sub+'</p></div><span class="routine-count">'+faDigits(items.filter(x=>(x.doneDates||[]).includes(today)).length)+' / '+faDigits(items.length)+'</span></div>'+
+  (items.length?'<div class="routine-list">'+items.map(x=>{const done=(x.doneDates||[]).includes(today);return '<div class="routine-row '+(done?'routine-done':'')+'"><label><input type="checkbox" data-routine-toggle="'+x.id+'" '+(done?'checked':'')+'><span class="routine-check">✓</span><span class="routine-name">'+esc(x.title)+'</span></label><button class="remove-btn" data-remove="routines" data-id="'+x.id+'" aria-label="حذف روتین">×</button></div>';}).join('')+'</div>':empty('هنوز موردی برای این روتین نساختی.'))+'</section>';
+ }).join('');
+ return heading('routines','برای روزهایت ریتمی بساز که با زندگی خودت جور باشد.')+
+ '<section class="content-panel routine-create"><div class="panel-heading"><div><span class="eyebrow">BUILD YOUR RHYTHM</span><h2>روتین تازه بساز</h2></div></div><form class="routine-form" data-form="routines"><input name="value" maxlength="100" required placeholder="مثلاً: ده دقیقه مطالعه یا مرتب‌کردن اتاق"><select name="period"><option value="morning">روتین صبح</option><option value="evening">روتین شب</option><option value="anytime">هر زمان</option></select><button class="add-btn" type="submit">افزودن به روتین <span>＋</span></button></form></section>'+
+ '<div class="routine-groups">'+cards+'</div>';
 }
 
 function selfcarePage(){
@@ -121,7 +136,7 @@ function settings() {
  '<section class="content-panel"><div class="panel-heading"><h2>پشتیبان اطلاعات</h2></div><p class="muted">اطلاعاتت را در یک فایل نگه دار و هر زمان خواستی برگردان.</p><div class="button-pair"><button class="soft-btn" data-export>دریافت پشتیبان</button><button class="soft-btn" data-import>بازیابی پشتیبان</button></div><input hidden type="file" id="backup" accept=".json,application/json"></section>';
 }
 function render() {
- const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
+ const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
  app.innerHTML='<div class="app-shell" data-theme="'+esc(state.theme)+'"><header class="topbar"><div class="brand"><span class="brand-symbol">p.</span><span><b>pink life</b><small>زندگی به سبک تو</small></span></div><button class="avatar-btn" data-go="settings">'+(state.name?esc(state.name[0]):'♡')+'</button></header><main class="main-content"><div class="page-view">'+page+'</div></main><nav class="bottom-nav" aria-label="منوی اصلی">'+nav.map(n=>'<button type="button" class="nav-button '+(state.active===n[0]?'active':'')+'" data-nav="'+n[0]+'" aria-current="'+(state.active===n[0]?'page':'false')+'"><span class="nav-icon">'+n[2]+'</span><small>'+n[1]+'</small><i class="nav-indicator"></i></button>').join('')+'</nav></div>';
 }
 app.addEventListener('click',e=>{
@@ -137,6 +152,7 @@ app.addEventListener('submit',e=>{
  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
  const value=new FormData(f).get('value')?.toString().trim();if(!value)return;
  const key=f.dataset.form;
+ if(key==='routines'){const fd=new FormData(f);state.routines.push({id:id(),title:value,period:fd.get('period')||'morning',doneDates:[]});save();render();toast('به روتینت اضافه شد.');return;}
  if(key==='selfcare'){const fd=new FormData(f),today=iso(new Date()),entry={id:(state.selfcare.find(x=>x.date===today)?.id||id()),date:today,mood:fd.get('mood'),care:fd.getAll('care').map(Number),note:String(fd.get('note')||'').trim()};const index=state.selfcare.findIndex(x=>x.date===today);if(index>=0)state.selfcare[index]=entry;else state.selfcare.push(entry);save();render();toast('گزارش مراقبت امروز ذخیره شد.');return;}
  if(key==='notes')state.notes.push({id:id(),body:value,date:date()});
  else if(key==='events'){const eventDate=new FormData(f).get('date');if(!eventDate){toast('اول یک روز را انتخاب کن.');return;}state.events.push({id:id(),title:value,date:eventDate});}
@@ -144,6 +160,7 @@ app.addEventListener('submit',e=>{
  save();render();toast('با موفقیت ذخیره شد.');
 });
 app.addEventListener('change',e=>{
+ if(e.target.matches('[data-routine-toggle]')){const item=state.routines.find(x=>x.id===e.target.dataset.routineToggle);if(item){item.doneDates=item.doneDates||[];const today=iso(new Date());item.doneDates=e.target.checked?[...new Set([...item.doneDates,today])]:item.doneDates.filter(d=>d!==today);save();render();}return;}
  if(e.target.matches('[data-task]')){const t=state.tasks.find(x=>x.id===e.target.dataset.task);if(t)t.done=e.target.checked;save();render();}
  if(e.target.id==='backup'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result).data;if(!d||!Array.isArray(d.tasks))throw Error();state={...defaults,...d};save();render();toast('پشتیبان بازیابی شد.');}catch{toast('فایل پشتیبان معتبر نیست.');}};r.readAsText(e.target.files[0]);}
 });
