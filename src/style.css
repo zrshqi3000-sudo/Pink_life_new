@@ -295,3 +295,41 @@ body{
 .settings-panel .date-field{margin-top:-7px}
 
 .brand-logo{width:39px;height:39px;object-fit:contain;border-radius:13px;filter:drop-shadow(0 5px 11px rgba(211,126,169,.18))}.brand{gap:10px}
+
+
+/* Finance studio */
+.finance-balance{position:relative;overflow:hidden;padding:23px 20px;border-radius:24px;color:#fff;background:linear-gradient(130deg,#a95f89,#d98fb3 58%,#edb6ce);box-shadow:0 15px 34px rgba(180,105,149,.2);margin:14px 0}
+.finance-balance:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(255,255,255,.2);border-radius:50%;left:-55px;top:-105px;box-shadow:0 0 0 22px rgba(255,255,255,.045),0 0 0 45px rgba(255,255,255,.035)}
+.finance-balance .eyebrow,.finance-balance small{display:block;color:rgba(255,255,255,.78);font-size:10px}
+.finance-balance>strong{display:block;font-size:27px;margin:12px 0 17px;letter-spacing:-.5px}
+.finance-balance>strong em{font-size:11px;font-style:normal;font-weight:500}
+.finance-balance-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:10px;color:rgba(255,255,255,.9)}
+.finance-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.finance-stat{padding:15px;border:1px solid #f0e2e9;border-radius:17px;background:#fff;display:grid;gap:6px}
+.finance-stat small,.finance-stat span{font-size:10px;color:#a38b9b}
+.finance-stat strong{font-size:15px;color:#75586b;overflow-wrap:anywhere}
+.finance-stat.income-stat strong,.finance-row .income{color:#4d9b7c}
+.finance-stat.expense-stat strong,.finance-row .expense{color:#c87591}
+.finance-form{display:grid;gap:12px}
+.finance-form>label{display:grid;gap:6px;font-size:11px;color:#806a7a}
+.finance-form input:not([type=radio]),.finance-form select{width:100%;min-height:44px;border:1px solid #eee0e8;border-radius:12px;background:#fffafd;padding:9px 12px;color:#6e5968;font:inherit;font-size:12px;outline:none}
+.finance-type{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.finance-type label{position:relative}
+.finance-type input{position:absolute;opacity:0}
+.finance-type span{display:grid;place-items:center;min-height:39px;border:1px solid #eedfe7;border-radius:12px;background:#fff8fb;color:#96798b;font-size:12px}
+.finance-type input:checked+span{background:#f8e6ef;border-color:#d99ab9;color:#a85f88;box-shadow:inset 0 0 0 1px #e6b5cb}
+.finance-form .date-field{margin-top:-5px}
+.finance-list{padding:4px 14px}
+.finance-row{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #f3eaf0;min-width:0}
+.finance-row:last-child{border-bottom:0}
+.finance-kind{width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:11px;font-size:17px}
+.finance-kind.income{background:#e8f5ef;color:#4d9b7c}
+.finance-kind.expense{background:#fbeaf0;color:#c87591}
+.finance-detail{display:grid;gap:4px;flex:1;min-width:0}
+.finance-detail strong{font-size:11px;color:#71596a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finance-detail small{font-size:9px;color:#ad98a6}
+.finance-row>b{font-size:11px;white-space:nowrap}
+.finance-row>b small{font-size:8px;font-weight:400}
+.finance-row .remove-btn{flex:none}
+.finance-history{margin-top:19px}
+@media(max-width:360px){.finance-balance>strong{font-size:23px}.finance-row{gap:7px}.finance-row>b{font-size:10px}}
