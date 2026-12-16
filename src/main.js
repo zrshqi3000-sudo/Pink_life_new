@@ -1,7 +1,7 @@
 import './style.css';
 
 const KEY = 'pink-life-v1';
-const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], theme: 'pink' };
+const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], theme: 'pink' };
 let state;
 try { state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
 catch { state = { ...defaults }; }
@@ -10,6 +10,33 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } c
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id = () => crypto.randomUUID?.() || String(Date.now() + Math.random());
 const date = () => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday:'long', day:'numeric', month:'long' }).format(new Date());
+const monthFmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian',{month:'long',year:'numeric'});
+const partsFmt = new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'});
+const weekdayFmt = new Intl.DateTimeFormat('fa-IR',{weekday:'long'});
+const faDigits = n => new Intl.NumberFormat('fa-IR').format(n);
+const iso = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const jalaliParts = d => Object.fromEntries(partsFmt.formatToParts(d).filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));
+const weekdayIndex = d => ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'].indexOf(weekdayFmt.format(d));
+let calendarOffset = 0;
+let selectedCalendarDate = iso(new Date());
+function calendarPage(){
+ const anchor=new Date(); anchor.setDate(15); anchor.setMonth(anchor.getMonth()+calendarOffset);
+ const target=jalaliParts(anchor), days=[];
+ const scan=new Date(anchor); scan.setDate(scan.getDate()-20);
+ for(let i=0;i<55;i++){const d=new Date(scan);d.setDate(scan.getDate()+i);const p=jalaliParts(d);if(p.year===target.year&&p.month===target.month)days.push({date:iso(d),day:p.day,weekday:weekdayIndex(d)});}
+ const first=days[0]?.weekday??0, cells=[...Array(first).fill(null),...days];
+ while(cells.length%7)cells.push(null);
+ const monthName=monthFmt.format(anchor);
+ const selected=selectedCalendarDate;
+ const selectedEvents=(state.events||[]).filter(x=>x.date===selected);
+ const selectedLabel=selected?new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(selected+'T12:00:00')):'';
+ const cellsHtml=cells.map(d=>{if(!d)return '<span class="calendar-day blank"></span>';const isToday=d.date===iso(new Date()),isSelected=d.date===selected;const has=(state.events||[]).some(x=>x.date===d.date);return '<button type="button" class="calendar-day '+(isToday?'today ':'')+(isSelected?'selected ':'')+(has?'has-event':'')+'" data-calendar-date="'+d.date+'"><span>'+faDigits(d.day)+'</span>'+(has?'<i></i>':'')+'</button>';}).join('');
+ return heading('calendar','روزها و اتفاق‌هایی که دوست داری به خاطر بسپاری.')+
+ '<section class="content-panel calendar-panel"><div class="calendar-toolbar"><button class="calendar-arrow" data-month="-1" aria-label="ماه قبل">‹</button><strong>'+esc(monthName)+'</strong><button class="calendar-arrow" data-month="1" aria-label="ماه بعد">›</button></div><div class="calendar-weekdays">'+['ش','ی','د','س','چ','پ','ج'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="calendar-grid">'+cellsHtml+'</div><div class="calendar-legend"><span><i></i> امروز</span><span><i></i> روز ثبت‌شده</span></div></section>'+
+ '<section class="content-panel selected-day-panel"><div class="panel-heading"><div><span class="eyebrow">YOUR MOMENT</span><h2>'+esc(selectedLabel||'یک روز را انتخاب کن')+'</h2></div></div>'+
+ (selectedEvents.length?'<div class="event-list">'+selectedEvents.map(x=>'<div class="event-row"><span class="event-dot"></span><span>'+esc(x.title)+'</span><button class="remove-btn" data-remove="events" data-id="'+x.id+'">×</button></div>').join('')+'</div>':empty('برای این روز هنوز مناسبتی ثبت نکردی.'))+
+ '<form class="event-form" data-form="events"><input type="hidden" name="date" value="'+esc(selected)+'"><input name="value" maxlength="100" required placeholder="نام روز یا مناسبت..."><button class="add-btn">ثبت روز <span>＋</span></button></form></section>';
+}
 const greet = () => new Date().getHours() < 11 ? 'صبح بخیر' : new Date().getHours() < 17 ? 'ظهر بخیر' : 'عصر بخیر';
 function toast(msg) {
   let el = document.querySelector('.toast');
@@ -24,7 +51,7 @@ function empty(msg) { return '<div class="empty"><span class="empty-flower">✳<
 function home() {
  const pending = state.tasks.filter(x=>!x.done).length, done = state.tasks.length-pending;
  const pct = state.tasks.length ? Math.round(done/state.tasks.length*100) : 0;
- const birthday = state.birthday && new Date(state.birthday+'T00:00:00').toDateString()===new Date().toDateString();
+ const birthday = state.birthday && state.birthday.slice(5)===iso(new Date()).slice(5);
  return `
  <section class="hero">
    <div class="hero-glow glow-a"></div><div class="hero-glow glow-b"></div><div class="hero-orbit"></div>
@@ -77,12 +104,12 @@ function settings() {
  '<section class="content-panel"><div class="panel-heading"><h2>پشتیبان اطلاعات</h2></div><p class="muted">اطلاعاتت را در یک فایل نگه دار و هر زمان خواستی برگردان.</p><div class="button-pair"><button class="soft-btn" data-export>دریافت پشتیبان</button><button class="soft-btn" data-import>بازیابی پشتیبان</button></div><input hidden type="file" id="backup" accept=".json,application/json"></section>';
 }
 function render() {
- const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
+ const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
  app.innerHTML='<div class="app-shell" data-theme="'+esc(state.theme)+'"><header class="topbar"><div class="brand"><span class="brand-symbol">p.</span><span><b>pink life</b><small>زندگی به سبک تو</small></span></div><button class="avatar-btn" data-go="settings">'+(state.name?esc(state.name[0]):'♡')+'</button></header><main class="main-content"><div class="page-view">'+page+'</div></main><nav class="bottom-nav" aria-label="منوی اصلی">'+nav.map(n=>'<button type="button" class="nav-button '+(state.active===n[0]?'active':'')+'" data-nav="'+n[0]+'" aria-current="'+(state.active===n[0]?'page':'false')+'"><span class="nav-icon">'+n[2]+'</span><small>'+n[1]+'</small><i class="nav-indicator"></i></button>').join('')+'</nav></div>';
 }
 app.addEventListener('click',e=>{
  const go=e.target.closest('[data-go],[data-nav]');
- if(go){state.active=go.dataset.go||go.dataset.nav;save();render();return;}
+ if(go){state.active=go.dataset.go||go.dataset.nav;save();render();return;}\n const month=e.target.closest('[data-month]');if(month){calendarOffset+=Number(month.dataset.month);const anchor=new Date();anchor.setDate(15);anchor.setMonth(anchor.getMonth()+calendarOffset);const p=jalaliParts(anchor);const scan=new Date(anchor);scan.setDate(1);for(let i=0;i<35;i++){const d=new Date(scan);d.setDate(scan.getDate()+i);const q=jalaliParts(d);if(q.year===p.year&&q.month===p.month){selectedCalendarDate=iso(d);break;}}render();return;}\n const day=e.target.closest('[data-calendar-date]');if(day){selectedCalendarDate=day.dataset.calendarDate;render();return;}
  const remove=e.target.closest('[data-remove]');
  if(remove){state[remove.dataset.remove]=state[remove.dataset.remove].filter(x=>x.id!==remove.dataset.id);save();render();return;}
  if(e.target.closest('[data-save-profile]')){state.name=document.querySelector('#name').value.trim();state.birthday=document.querySelector('#birthday').value;save();render();toast('اطلاعات ذخیره شد.');}
