@@ -333,3 +333,26 @@ body{
 .finance-row .remove-btn{flex:none}
 .finance-history{margin-top:19px}
 @media(max-width:360px){.finance-balance>strong{font-size:23px}.finance-row{gap:7px}.finance-row>b{font-size:10px}}
+
+
+/* Vision board */
+.vision-form{display:grid;gap:12px}
+.vision-form>label:not(.vision-upload){display:grid;gap:6px;color:#806a7a;font-size:11px}
+.vision-form input:not([type=file]),.vision-form textarea{width:100%;min-height:44px;border:1px solid #eee0e8;border-radius:12px;background:#fffafd;padding:10px 12px;color:#6e5968;font:inherit;font-size:12px;outline:none}
+.vision-form textarea{min-height:85px;resize:vertical}
+.vision-upload{min-height:105px;border:1px dashed #dca9c3;border-radius:16px;background:linear-gradient(140deg,#fff8fb,#f9edf4);display:grid;place-items:center;align-content:center;gap:5px;color:#a86f90;position:relative;overflow:hidden}
+.vision-upload>span{width:28px;height:28px;border-radius:9px;background:#f4dce8;display:grid;place-items:center;font-size:19px}
+.vision-upload strong{font-size:11px}
+.vision-upload small{font-size:9px;color:#b29aa9}
+.vision-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.vision-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.vision-card{min-width:0;overflow:hidden;border:1px solid #f0e2e9;border-radius:17px;background:#fff;box-shadow:0 7px 20px rgba(110,75,95,.055)}
+.vision-image,.vision-art{width:100%;height:130px;object-fit:cover;display:grid;place-items:center}
+.vision-art{background:radial-gradient(circle at 30% 25%,#fff 0 2%,transparent 3%),linear-gradient(145deg,#f8dce9,#e9dff5 55%,#f8e9df);color:#fff;font-size:36px}
+.vision-card-body{position:relative;padding:11px 12px 14px;min-height:88px}
+.vision-card-body>small{font-size:9px;color:#b59eac}
+.vision-card-body h3{margin:5px 0;font-size:12px;color:#73596b;line-height:1.6}
+.vision-card-body p{margin:4px 0 0;color:#9b8794;font-size:10px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.vision-card-body .remove-btn{position:absolute;top:7px;left:8px}
+.vision-board{margin-top:20px}
+@media(max-width:350px){.vision-grid{grid-template-columns:1fr}.vision-image,.vision-art{height:160px}}
