@@ -164,6 +164,14 @@ function habitsPage(){
  const todayParts=jalaliParts(new Date()),isCurrentMonth=todayParts.year===target.year&&todayParts.month===target.month;
  const daysRemaining=isCurrentMonth?Math.max(0,days.length-todayParts.day+1):0;
  const habits=state.habits||[],totalChecks=habits.reduce((n,h)=>n+(h.doneDates||[]).filter(x=>days.some(d=>d.date===x)).length,0),possible=habits.length*days.length,overall=possible?Math.round(totalChecks/possible*100):0;
+ const monthlyHistory=Array.from({length:6},(_,offset)=>{
+  const probe=new Date(anchor);probe.setDate(1);probe.setMonth(probe.getMonth()-offset);
+  const p=jalaliParts(probe),monthDays=[];let cursor=new Date(probe);
+  for(let n=0;n<35;n++){const prev=new Date(cursor);prev.setDate(prev.getDate()-1);const q=jalaliParts(prev);if(q.year!==p.year||q.month!==p.month)break;cursor=prev;}
+  for(let n=0;n<31;n++){const d=new Date(cursor);d.setDate(cursor.getDate()+n);const q=jalaliParts(d);if(q.year!==p.year||q.month!==p.month)break;monthDays.push(iso(d));}
+  const checks=habits.reduce((sum,h)=>sum+(h.doneDates||[]).filter(x=>monthDays.includes(x)).length,0),total=habits.length*monthDays.length;
+  return {date:iso(probe),label:monthFmt.format(probe),checks,total,pct:total?Math.round(checks/total*100):0};
+ });
  const dayHeaders=days.map(d=>'<th><span>'+faDigits(d.day)+'</span><small>'+['ش','ی','د','س','چ','پ','ج'][d.weekday]+'</small></th>').join('');
  const rows=habits.map(h=>{h.doneDates=h.doneDates||[];const count=days.filter(d=>h.doneDates.includes(d.date)).length,pct=days.length?Math.round(count/days.length*100):0;return '<tr><th class="habit-name-cell"><div><strong>'+esc(h.title)+'</strong><small>'+faDigits(count)+' از '+faDigits(days.length)+' روز</small><div class="habit-mini-track"><i style="width:'+pct+'%"></i></div></div><button class="remove-btn" data-remove="habits" data-id="'+h.id+'" aria-label="حذف عادت">×</button></th>'+days.map(d=>'<td><label class="habit-day-check"><input type="checkbox" data-habit-day="'+h.id+'" data-date="'+d.date+'" '+(h.doneDates.includes(d.date)?'checked':'')+' aria-label="'+esc(h.title)+'، '+faDigits(d.day)+'"><span></span></label></td>').join('')+'</tr>';}).join('');
  return heading('habits','هر عادت را یک‌بار بساز؛ در طول ماه فقط خانه‌ی همان روز را تیک بزن.')+
@@ -171,7 +179,7 @@ function habitsPage(){
  '<section class="habit-month-summary"><div class="habit-main-ring" style="--ring-value:'+overall*3.6+'deg"><div><strong>'+faDigits(overall)+'٪</strong><small>پیشرفت ماه</small></div></div><div class="habit-summary-copy"><span class="eyebrow">YOUR MONTHLY RHYTHM</span><h2>'+faDigits(totalChecks)+' <small>تیک از '+faDigits(possible)+'</small></h2><p>'+faDigits(habits.length)+' عادت فعال · '+faDigits(days.length)+' روز در این ماه</p><strong class="habit-days-left">'+(isCurrentMonth?faDigits(daysRemaining)+' روز تا پایان ماه':(target.year<todayParts.year||(target.year===todayParts.year&&target.month<todayParts.month)?'این ماه به پایان رسیده':faDigits(days.length)+' روز در این ماه'))+'</strong></div></section>'+
  '<form class="add-form habit-create-form" data-form="habits"><input name="value" maxlength="100" required placeholder="عادت تازه، مثلاً نوشیدن ۸ لیوان آب"><button class="add-btn">ساخت عادت <span>＋</span></button></form>'+
  (habits.length?'<section class="content-panel habit-table-panel"><div class="habit-table-scroll"><table class="habit-month-table"><thead><tr><th class="habit-sticky-head">عادت‌ها</th>'+dayHeaders+'</tr></thead><tbody>'+rows+'</tbody></table></div><p class="habit-table-hint">برای دیدن روزهای بعد، جدول را به چپ و راست بکش.</p></section>':empty('اولین عادتت را فقط یک‌بار بساز؛ جدول ماهانه‌ات اینجا شکل می‌گیرد.'))+
- (habits.length?'<section class="habit-progress-section"><div class="section-title"><div><span class="eyebrow">HABIT INSIGHTS</span><h2>پیشرفت هر عادت</h2></div></div><div class="habit-progress-grid">'+habits.map(h=>{const count=days.filter(d=>(h.doneDates||[]).includes(d.date)).length,pct=days.length?Math.round(count/days.length*100):0;return '<article class="habit-progress-card"><div class="habit-progress-ring" style="--ring-value:'+pct*3.6+'deg"><strong>'+faDigits(pct)+'٪</strong></div><div><b>'+esc(h.title)+'</b><small>'+faDigits(count)+' روز انجام‌شده</small></div></article>';}).join('')+'</div></section>':'');
+ (habits.length?'<section class="habit-progress-section"><div class="section-title"><div><span class="eyebrow">HABIT INSIGHTS</span><h2>پیشرفت هر عادت</h2></div></div><div class="habit-progress-grid">'+habits.map(h=>{const count=days.filter(d=>(h.doneDates||[]).includes(d.date)).length,pct=days.length?Math.round(count/days.length*100):0;return '<article class="habit-progress-card"><div class="habit-progress-ring" style="--ring-value:'+pct*3.6+'deg"><strong>'+faDigits(pct)+'٪</strong></div><div><b>'+esc(h.title)+'</b><small>'+faDigits(count)+' روز انجام‌شده</small></div></article>';}).join('')+'</div></section><section class="habit-history-section"><div class="section-title"><div><span class="eyebrow">YOUR MONTHLY STORY</span><h2>گزارش ماه‌های اخیر</h2></div></div><div class="habit-history-grid">'+monthlyHistory.map(m=>'<button type="button" class="habit-history-card" data-habit-history="'+m.date+'"><span>'+esc(m.label)+'</span><div class="habit-history-track"><i style="width:'+m.pct+'%"></i></div><strong>'+faDigits(m.pct)+'٪</strong><small>'+faDigits(m.checks)+' از '+faDigits(m.total)+' تیک</small></button>').join('')+'</div></section>':'');
 }
 function listPage(k) {
  if(k==='tasks')return tasksPage();
@@ -352,6 +360,8 @@ function render() {
 }
 app.addEventListener('submit',async e=>{const f=e.target.closest('#reminder-settings');if(!f)return;e.preventDefault();const fd=new FormData(f);state.reminders={enabled:fd.get('enabled')==='on',time:fd.get('time')||'09:00',tasks:fd.get('tasks')==='on',habits:fd.get('habits')==='on',routines:fd.get('routines')==='on',birthday:fd.get('birthday')==='on'};save();await applyReminders();render();});
 app.addEventListener('click',e=>{
+ const historyMonthButton=e.target.closest('[data-habit-history]');
+ if(historyMonthButton){habitMonthAnchor=historyMonthButton.dataset.habitHistory;render();return;}
  const habitMonthButton=e.target.closest('[data-habit-month]');
  if(habitMonthButton){
   const direction=Number(habitMonthButton.dataset.habitMonth);
