@@ -17,6 +17,23 @@ const faDigits = n => new Intl.NumberFormat('fa-IR').format(n);
 const iso = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const jalaliParts = d => Object.fromEntries(partsFmt.formatToParts(d).filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));
 const weekdayIndex = d => ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'].indexOf(weekdayFmt.format(d));
+function jalaliDateLabel(value){
+ if(!value)return 'انتخاب تاریخ';
+ const d=new Date(value+'T12:00:00');
+ return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(d);
+}
+function pickerMarkup(name,value=''){
+ const val=value||'';
+ const start=val||iso(new Date());
+ return '<div class="date-field"><input type="hidden" name="'+esc(name)+'" value="'+esc(val)+'" data-date-value="'+esc(name)+'"><button type="button" class="date-trigger" data-date-trigger="'+esc(name)+'"><span class="date-trigger-icon">▦</span><span class="date-trigger-copy"><small>انتخاب تاریخ</small><strong data-date-label="'+esc(name)+'">'+esc(jalaliDateLabel(val))+'</strong></span><span class="date-trigger-arrow">⌄</span></button><div class="date-picker-pop" data-date-pop="'+esc(name)+'" data-anchor="'+esc(start)+'" hidden></div></div>';
+}
+function pickerCalendar(name,anchorValue){
+ const anchor=new Date(anchorValue+'T12:00:00'), target=jalaliParts(anchor), days=[];
+ const scan=new Date(anchor);scan.setDate(scan.getDate()-20);
+ for(let i=0;i<55;i++){const d=new Date(scan);d.setDate(scan.getDate()+i);const p=jalaliParts(d);if(p.year===target.year&&p.month===target.month)days.push({date:iso(d),day:p.day,weekday:weekdayIndex(d)});}
+ const cells=[...Array(days[0]?.weekday??0).fill(null),...days];while(cells.length%7)cells.push(null);
+ return '<div class="picker-head"><button type="button" data-picker-month="-1" data-picker-name="'+esc(name)+'">‹</button><strong>'+esc(monthFmt.format(anchor))+'</strong><button type="button" data-picker-month="1" data-picker-name="'+esc(name)+'">›</button></div><div class="picker-weekdays">'+['ش','ی','د','س','چ','پ','ج'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="picker-days">'+cells.map(d=>d?'<button type="button" data-picker-day="'+d.date+'" data-picker-name="'+esc(name)+'" class="'+(d.date===iso(new Date())?'today':'')+'">'+faDigits(d.day)+'</button>':'<i></i>').join('')+'</div><button type="button" class="picker-clear" data-picker-clear="'+esc(name)+'">پاک کردن تاریخ</button>';
+}
 let calendarAnchorDate = iso(new Date());
 let selectedCalendarDate = iso(new Date());
 function calendarPage(){
@@ -35,7 +52,7 @@ function calendarPage(){
  '<section class="content-panel calendar-panel"><div class="calendar-toolbar"><button class="calendar-arrow" data-month="-1" aria-label="ماه قبل">‹</button><strong>'+esc(monthName)+'</strong><button class="calendar-arrow" data-month="1" aria-label="ماه بعد">›</button></div><div class="calendar-weekdays">'+['ش','ی','د','س','چ','پ','ج'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="calendar-grid">'+cellsHtml+'</div><div class="calendar-legend"><span><i></i> امروز</span><span><i></i> روز ثبت‌شده</span></div></section>'+
  '<section class="content-panel selected-day-panel"><div class="panel-heading"><div><span class="eyebrow">YOUR MOMENT</span><h2>'+esc(selectedLabel||'یک روز را انتخاب کن')+'</h2></div></div>'+
  (selectedEvents.length?'<div class="event-list">'+selectedEvents.map(x=>'<div class="event-row"><span class="event-dot"></span><span>'+esc(x.title)+'</span><button class="remove-btn" data-remove="events" data-id="'+x.id+'">×</button></div>').join('')+'</div>':empty('برای این روز هنوز مناسبتی ثبت نکردی.'))+
- '<form class="event-form" data-form="events"><input type="hidden" name="date" value="'+esc(selected)+'"><input name="value" maxlength="100" required placeholder="نام روز یا مناسبت..."><button class="add-btn">ثبت روز <span>＋</span></button></form></section>';
+ '<form class="event-form" data-form="events">'+pickerMarkup('date',selected)+'<input name="value" maxlength="100" required placeholder="نام روز یا مناسبت..."><button class="add-btn">ثبت روز <span>＋</span></button></form></section>';
 }
 
 
@@ -69,7 +86,8 @@ function selfcarePage(){
  '<section class="selfcare-history"><div class="section-title"><div><span class="eyebrow">YOUR JOURNEY</span><h2>رد پای مراقبتت</h2></div></div>'+
  (history.length?'<div class="selfcare-history-list">'+history.map(x=>'<article class="selfcare-history-card"><div class="history-date">'+esc(new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long'}).format(new Date(x.date+'T12:00:00')))+'<small>'+esc(moods.find(m=>m[0]===x.mood)?.[1]||'ثبت‌شده')+'</small></div><div class="history-progress"><span>'+faDigits((x.care||[]).length)+' مراقبت انجام‌شده</span><div><i style="width:'+Math.round((x.care||[]).length/careItems.length*100)+'%"></i></div></div><button class="remove-btn" data-remove="selfcare" data-id="'+x.id+'" aria-label="حذف ثبت">×</button>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'</article>').join('')+'</div>':empty('هنوز گزارشی ثبت نکردی. از همین امروز شروع کن.'))+'</section>';
 }
-\nconst greet = () => new Date().getHours() < 11 ? 'صبح بخیر' : new Date().getHours() < 17 ? 'ظهر بخیر' : 'عصر بخیر';
+
+const greet = () => new Date().getHours() < 11 ? 'صبح بخیر' : new Date().getHours() < 17 ? 'ظهر بخیر' : 'عصر بخیر';
 function toast(msg) {
   let el = document.querySelector('.toast');
   if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.append(el); }
@@ -116,14 +134,14 @@ function home() {
 function listPage(k) {
  const data = state[k], labels={tasks:'کار جدیدی که می‌خواهی انجام بدهی',habits:'عادتی که می‌خواهی بسازی',goals:'چیزی که دوست داری به آن برسی'};
  const placeholder={tasks:'مثلاً: ۲۰ دقیقه مطالعه',habits:'مثلاً: نوشیدن آب',goals:'مثلاً: یادگیری یک مهارت تازه'};
- const form='<form class="add-form" data-form="'+k+'"><input name="value" maxlength="120" required placeholder="'+placeholder[k]+'"><button class="add-btn">افزودن <span>＋</span></button></form>';
+ const form='<form class="add-form" data-form="'+k+'"><input name="value" maxlength="120" required placeholder="'+placeholder[k]+'">'+pickerMarkup('date')+'<button class="add-btn">افزودن <span>＋</span></button></form>';
  const rows=data.map(x=>'<div class="data-row">'+(k==='tasks'?'<label class="task-row"><input type="checkbox" data-task="'+x.id+'" '+(x.done?'checked':'')+'><span class="task-check"></span><span class="task-name '+(x.done?'is-done':'')+'">'+esc(x.title)+'</span></label>':'<span class="row-flower">✳</span><span class="task-name">'+esc(x.title)+'</span>')+'<button class="remove-btn" data-remove="'+k+'" data-id="'+x.id+'" aria-label="حذف">×</button></div>').join('');
  const subtitles={tasks:'کارهایت را از ذهن بیرون بیاور و مرتب کن.',habits:'تغییرهای بزرگ از تکرارهای کوچک ساخته می‌شوند.',goals:'آرزوهایت را بنویس تا مسیرشان پیدا شود.'};
  return heading(k,subtitles[k])+form+(rows?'<div class="content-panel data-list">'+rows+'</div>':empty(labels[k]+' را اینجا ثبت کن.'));
 }
 function journal() {
  return heading('journal','چند خط برای خودت، بدون قضاوت و عجله.')+
- '<form class="journal-form" data-form="notes"><textarea name="value" maxlength="3000" required placeholder="امروز چه چیزی در ذهنت می‌گذرد؟"></textarea><button class="add-btn">ثبت در دفتر <span>＋</span></button></form>'+
+ '<form class="journal-form" data-form="notes"><textarea name="value" maxlength="3000" required placeholder="امروز چه چیزی در ذهنت می‌گذرد؟"></textarea>'+pickerMarkup('date',iso(new Date()))+'<button class="add-btn">ثبت در دفتر <span>＋</span></button></form>'+
  (state.notes.length?'<div class="notes">'+[...state.notes].reverse().map(n=>'<article class="note-card"><small>'+esc(n.date)+'</small><p>'+esc(n.body)+'</p><button class="remove-btn" data-remove="notes" data-id="'+n.id+'">×</button></article>').join('')+'</div>':empty('صفحه‌ی اول دفترت هنوز سفید است.'));
 }
 function more() {
@@ -132,19 +150,30 @@ function more() {
 }
 function settings() {
  return heading('settings','فضای شخصی‌ات را تنظیم کن.')+
- '<section class="content-panel settings-panel"><label>نام تو<input id="name" maxlength="40" value="'+esc(state.name)+'" placeholder="اسمت را بنویس"></label><label>تاریخ تولد<input id="birthday" type="date" value="'+esc(state.birthday)+'"></label><button class="add-btn" data-save-profile>ذخیره‌ی اطلاعات</button></section>'+
+ '<section class="content-panel settings-panel"><label>نام تو<input id="name" maxlength="40" value="'+esc(state.name)+'" placeholder="اسمت را بنویس"></label><label>تاریخ تولد</label>'+pickerMarkup('birthday',state.birthday)+'<button class="add-btn" data-save-profile>ذخیره‌ی اطلاعات</button></section>'+
  '<section class="content-panel"><div class="panel-heading"><h2>پشتیبان اطلاعات</h2></div><p class="muted">اطلاعاتت را در یک فایل نگه دار و هر زمان خواستی برگردان.</p><div class="button-pair"><button class="soft-btn" data-export>دریافت پشتیبان</button><button class="soft-btn" data-import>بازیابی پشتیبان</button></div><input hidden type="file" id="backup" accept=".json,application/json"></section>';
 }
+const FormDataDate = f => new FormData(f).get('date')?.toString() || '';
 function render() {
  const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
  app.innerHTML='<div class="app-shell" data-theme="'+esc(state.theme)+'"><header class="topbar"><div class="brand"><span class="brand-symbol">p.</span><span><b>pink life</b><small>زندگی به سبک تو</small></span></div><button class="avatar-btn" data-go="settings">'+(state.name?esc(state.name[0]):'♡')+'</button></header><main class="main-content"><div class="page-view">'+page+'</div></main><nav class="bottom-nav" aria-label="منوی اصلی">'+nav.map(n=>'<button type="button" class="nav-button '+(state.active===n[0]?'active':'')+'" data-nav="'+n[0]+'" aria-current="'+(state.active===n[0]?'page':'false')+'"><span class="nav-icon">'+n[2]+'</span><small>'+n[1]+'</small><i class="nav-indicator"></i></button>').join('')+'</nav></div>';
 }
 app.addEventListener('click',e=>{
  const go=e.target.closest('[data-go],[data-nav]');
- if(go){state.active=go.dataset.go||go.dataset.nav;save();render();return;}\n const month=e.target.closest('[data-month]');if(month){const direction=Number(month.dataset.month);const anchor=new Date(calendarAnchorDate+'T12:00:00');const current=jalaliParts(anchor);let probe=new Date(anchor);probe.setDate(probe.getDate()+direction*32);for(let i=0;i<35;i++){const q=jalaliParts(probe);if(q.year!==current.year||q.month!==current.month)break;probe.setDate(probe.getDate()+direction);}calendarAnchorDate=iso(probe);selectedCalendarDate=iso(probe);render();return;}\n const day=e.target.closest('[data-calendar-date]');if(day){selectedCalendarDate=day.dataset.calendarDate;render();return;}
+ if(go){state.active=go.dataset.go||go.dataset.nav;save();render();return;}
+ const openPicker=e.target.closest('[data-date-trigger]');
+ if(openPicker){const name=openPicker.dataset.dateTrigger,pop=app.querySelector('[data-date-pop="'+name+'"]');if(pop){pop.hidden=!pop.hidden;if(!pop.hidden){const val=app.querySelector('[data-date-value="'+name+'"]').value||iso(new Date());pop.dataset.anchor=val;pop.innerHTML=pickerCalendar(name,val);}}return;}
+ const pickerMonth=e.target.closest('[data-picker-month]');
+ if(pickerMonth){const name=pickerMonth.dataset.pickerName,pop=app.querySelector('[data-date-pop="'+name+'"]');const anchor=new Date(pop.dataset.anchor+'T12:00:00'),direction=Number(pickerMonth.dataset.pickerMonth),current=jalaliParts(anchor);let probe=new Date(anchor);probe.setDate(probe.getDate()+direction*32);for(let i=0;i<35;i++){const p=jalaliParts(probe);if(p.year!==current.year||p.month!==current.month)break;probe.setDate(probe.getDate()+direction);}pop.dataset.anchor=iso(probe);pop.innerHTML=pickerCalendar(name,pop.dataset.anchor);return;}
+ const pickerDay=e.target.closest('[data-picker-day]');
+ if(pickerDay){const name=pickerDay.dataset.pickerName,value=pickerDay.dataset.pickerDay;app.querySelector('[data-date-value="'+name+'"]').value=value;app.querySelector('[data-date-label="'+name+'"]').textContent=jalaliDateLabel(value);app.querySelector('[data-date-pop="'+name+'"]').hidden=true;return;}
+ const pickerClear=e.target.closest('[data-picker-clear]');
+ if(pickerClear){const name=pickerClear.dataset.pickerClear;app.querySelector('[data-date-value="'+name+'"]').value='';app.querySelector('[data-date-label="'+name+'"]').textContent='انتخاب تاریخ';app.querySelector('[data-date-pop="'+name+'"]').hidden=true;return;}
+ const month=e.target.closest('[data-month]');if(month){const direction=Number(month.dataset.month);const anchor=new Date(calendarAnchorDate+'T12:00:00');const current=jalaliParts(anchor);let probe=new Date(anchor);probe.setDate(probe.getDate()+direction*32);for(let i=0;i<35;i++){const q=jalaliParts(probe);if(q.year!==current.year||q.month!==current.month)break;probe.setDate(probe.getDate()+direction);}calendarAnchorDate=iso(probe);selectedCalendarDate=iso(probe);render();return;}
+ const day=e.target.closest('[data-calendar-date]');if(day){selectedCalendarDate=day.dataset.calendarDate;render();return;}
  const remove=e.target.closest('[data-remove]');
  if(remove){state[remove.dataset.remove]=state[remove.dataset.remove].filter(x=>x.id!==remove.dataset.id);save();render();return;}
- if(e.target.closest('[data-save-profile]')){state.name=document.querySelector('#name').value.trim();state.birthday=document.querySelector('#birthday').value;save();render();toast('اطلاعات ذخیره شد.');}
+ if(e.target.closest('[data-save-profile]')){state.name=document.querySelector('#name').value.trim();state.birthday=document.querySelector('[data-date-value="birthday"]').value;save();render();toast('اطلاعات ذخیره شد.');}
  if(e.target.closest('[data-export]')){const blob=new Blob([JSON.stringify({app:'Pink Life',data:state},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pink-life-backup.json';a.click();URL.revokeObjectURL(a.href);}
  if(e.target.closest('[data-import]'))document.querySelector('#backup').click();
 });
@@ -152,11 +181,11 @@ app.addEventListener('submit',e=>{
  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
  const value=new FormData(f).get('value')?.toString().trim();if(!value)return;
  const key=f.dataset.form;
- if(key==='routines'){const fd=new FormData(f);state.routines.push({id:id(),title:value,period:fd.get('period')||'morning',doneDates:[]});save();render();toast('به روتینت اضافه شد.');return;}
+ if(key==='routines'){const fd=new FormData(f);state.routines.push({id:id(),title:value,period:fd.get('period')||'morning',date:fd.get('date')||'',doneDates:[]});save();render();toast('به روتینت اضافه شد.');return;}
  if(key==='selfcare'){const fd=new FormData(f),today=iso(new Date()),entry={id:(state.selfcare.find(x=>x.date===today)?.id||id()),date:today,mood:fd.get('mood'),care:fd.getAll('care').map(Number),note:String(fd.get('note')||'').trim()};const index=state.selfcare.findIndex(x=>x.date===today);if(index>=0)state.selfcare[index]=entry;else state.selfcare.push(entry);save();render();toast('گزارش مراقبت امروز ذخیره شد.');return;}
- if(key==='notes')state.notes.push({id:id(),body:value,date:date()});
- else if(key==='events'){const eventDate=new FormData(f).get('date');if(!eventDate){toast('اول یک روز را انتخاب کن.');return;}state.events.push({id:id(),title:value,date:eventDate});}
- else state[key].push({id:id(),title:value,done:false});
+ if(key==='notes')state.notes.push({id:id(),body:value,date:FormDataDate(f)||iso(new Date())});
+ else if(key==='events'){const eventDate=FormDataDate(f);if(!eventDate){toast('اول یک روز را انتخاب کن.');return;}state.events.push({id:id(),title:value,date:eventDate});}
+ else state[key].push({id:id(),title:value,done:false,date:FormDataDate(f)});
  save();render();toast('با موفقیت ذخیره شد.');
 });
 app.addEventListener('change',e=>{
