@@ -606,3 +606,42 @@ body{
 .habit-progress-card b{color:#65485a;font-size:.86rem;overflow-wrap:anywhere}
 .habit-progress-card small{color:#9b8993;font-size:.72rem}
 @media(max-width:520px){.habit-month-summary{padding:15px;gap:13px}.habit-main-ring{width:88px}.habit-month-table{border-spacing:3px 7px}.habit-month-table th,.habit-month-table td{min-width:32px}.habit-month-table .habit-sticky-head,.habit-month-table .habit-name-cell{min-width:112px}.habit-create-form{flex-direction:column}}
+
+
+/* Habit calendar accuracy and long-term monthly insights */
+.habit-summary-copy{min-width:0;display:grid;gap:7px}
+.habit-days-left{display:inline-flex;align-self:start;padding:6px 11px;border-radius:999px;background:#f8e6ef;color:#a35f82;font-size:.78rem;font-weight:650}
+.habit-history-section{margin:24px 0 34px}
+.habit-history-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.habit-history-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 10px;padding:13px;border:1px solid rgba(173,112,145,.14);border-radius:18px;background:rgba(255,255,255,.82);text-align:right;color:#76576a}
+.habit-history-card>span{font-size:.82rem;font-weight:650}
+.habit-history-card>strong{font-size:.9rem;color:#a66b8b}
+.habit-history-card>small{grid-column:1/-1;color:#9b8993;font-size:.7rem}
+.habit-history-track{height:6px;border-radius:20px;background:#f0e7ed;overflow:hidden}
+.habit-history-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#d99ab8,#a96b91)}
+@media(max-width:390px){.habit-history-grid{grid-template-columns:1fr}.habit-month-summary{align-items:center}.habit-days-left{font-size:.7rem}}
+
+/* Story-world themes: distinct visual systems across the full app */
+.app-shell[data-theme="disney-castle"]{--accent:#9876c5;--world-ink:#47365f;--world-muted:#897b9c;--world-card:rgba(255,251,255,.94);--world-line:#e6d9f2;background-image:radial-gradient(ellipse at 12% 8%,#fff5ceaa,transparent 22%),radial-gradient(ellipse at 88% 18%,#e8d7ff99,transparent 30%),linear-gradient(155deg,#fbf7ff,#f1eafb 56%,#fff5fa)}
+.app-shell[data-theme="disney-castle"] .main-content{background:radial-gradient(ellipse at 50% 12%,#fff7dc66,transparent 28%)}
+.app-shell[data-theme="disney-castle"] .hero{border:1px solid #fff9;background:linear-gradient(135deg,#29386f,#7562aa 54%,#d49cbe);box-shadow:0 18px 42px #8065a833,inset 0 1px #fff9}
+.app-shell[data-theme="disney-castle"] .hero:before{content:"";position:absolute;z-index:0;left:4%;right:4%;bottom:0;height:65%;opacity:.48;background:linear-gradient(90deg,transparent 0 8%,#f8eefa 8% 10%,transparent 10% 23%,#f8eefa 23% 26%,transparent 26% 38%,#f8eefa 38% 41%,transparent 41% 60%,#f8eefa 60% 63%,transparent 63% 77%,#f8eefa 77% 80%,transparent 80%),linear-gradient(0deg,#e7d5f3 0 28%,transparent 28%);clip-path:polygon(0 100%,0 48%,13% 48%,13% 23%,20% 23%,20% 48%,31% 48%,31% 9%,37% 0,43% 9%,43% 48%,57% 48%,57% 18%,63% 9%,69% 18%,69% 48%,82% 48%,82% 28%,89% 28%,89% 48%,100% 48%,100% 100%)}
+.app-shell[data-theme="disney-castle"] .content-panel,.app-shell[data-theme="disney-castle"] .habit-history-card,.app-shell[data-theme="disney-castle"] .habit-progress-card{border:1px solid #e8def3;background:linear-gradient(145deg,#fffaff,#f8f2ff);box-shadow:0 12px 28px #8870a414}
+.app-shell[data-theme="disney-castle"] .bottom-nav{background:#fcf8ffed;border:1px solid #e7dcf2;box-shadow:0 12px 36px #78609a22}
+.app-shell[data-theme="disney-castle"] .nav-button.active,.app-shell[data-theme="disney-castle"] .add-btn{background:linear-gradient(135deg,#aa8bd4,#d6a6ca);color:#fff}
+.app-shell[data-theme="disney-castle"] .theme-art-disney .theme-artwork{background:radial-gradient(circle at 50% 20%,#fff7d9 0 2%,transparent 3%),linear-gradient(180deg,#1f3168,#7562ad 65%,#e6b9d1)}
+.app-shell[data-theme="disney-castle"] .theme-art-disney .theme-artwork b{width:48%;height:72%;right:26%;bottom:-3%;border:2px solid #fff1d9;border-bottom:0;border-radius:48% 48% 0 0;background:linear-gradient(90deg,#fff4 0 18%,transparent 18% 82%,#fff4 82%)}
+.app-shell[data-theme="disney-castle"] .theme-art-disney .theme-artwork i{width:28px;height:28px;left:calc(50% - 14px);top:12%;border:0;background:#fff3cb;box-shadow:0 0 30px 12px #fff2c977}
+.app-shell[data-theme="disney-castle"] .theme-art-disney .theme-artwork em{background:#fff8d8;box-shadow:0 0 18px 5px #fff8d8,25px 20px 0 -2px #fff8d8,-31px 35px 0 -2px #fff8d8}
+
+.app-shell[data-theme="spider-city"]{--accent:#c63d50;--world-ink:#35384d;--world-muted:#827f91;--world-card:rgba(255,250,250,.95);--world-line:#eedcde;background-image:radial-gradient(ellipse at 4% 5%,#f4c4c877,transparent 25%),radial-gradient(ellipse at 96% 32%,#c9d8f177,transparent 28%),linear-gradient(160deg,#fff8f7,#f4edf1 56%,#fdf9fb)}
+.app-shell[data-theme="spider-city"] .hero{border:1px solid #ffffff44;background:linear-gradient(135deg,#971b32 0%,#314b7d 58%,#101b34);box-shadow:0 18px 42px #26385c33}
+.app-shell[data-theme="spider-city"] .hero:before{content:"";position:absolute;z-index:0;inset:-25%;opacity:.52;background:repeating-conic-gradient(from 4deg at 50% 44%,transparent 0deg 9deg,#ffffff42 9.2deg 9.6deg,transparent 10deg 18deg),radial-gradient(ellipse at 50% 44%,transparent 0 18%,#ffffff26 18.3% 18.8%,transparent 19.2% 36%,#ffffff22 36.3% 36.8%,transparent 37.2% 55%);mask-image:radial-gradient(ellipse at center,#000 0 65%,transparent 78%)}
+.app-shell[data-theme="spider-city"] .hero:after{content:"";position:absolute;z-index:0;left:0;right:0;bottom:0;height:36%;opacity:.72;background:linear-gradient(90deg,#111a2b 0 8%,transparent 8% 12%,#17243b 12% 24%,transparent 24% 29%,#101b31 29% 42%,transparent 42% 47%,#182943 47% 60%,transparent 60% 65%,#101b31 65% 80%,transparent 80% 85%,#17243b 85%);clip-path:polygon(0 25%,8% 25%,8% 0,12% 0,12% 35%,24% 35%,24% 9%,29% 9%,29% 40%,42% 40%,42% 0,47% 0,47% 31%,60% 31%,60% 12%,65% 12%,65% 39%,80% 39%,80% 3%,85% 3%,85% 34%,100% 34%,100% 100%,0 100%)}
+.app-shell[data-theme="spider-city"] .content-panel,.app-shell[data-theme="spider-city"] .habit-history-card,.app-shell[data-theme="spider-city"] .habit-progress-card{border:1px solid #eadfe4;background:linear-gradient(145deg,#fffdfd,#fff5f5);box-shadow:0 11px 26px #57283b12}
+.app-shell[data-theme="spider-city"] .bottom-nav{background:#fff9f9ed;border:1px solid #eedcde;box-shadow:0 12px 34px #502c3c1b}
+.app-shell[data-theme="spider-city"] .nav-button.active{background:linear-gradient(135deg,#f8e1e4,#e5eafa);color:#a52e44}
+.app-shell[data-theme="spider-city"] .add-btn{background:linear-gradient(110deg,#a82038,#344f83);color:#fff}
+.app-shell[data-theme="spider-city"] .theme-art-spider .theme-artwork{background:linear-gradient(145deg,#a51d35,#263f70 62%,#111b31)}
+.app-shell[data-theme="spider-city"] .theme-art-spider .theme-artwork i{inset:10% 18%;width:auto;height:auto;border:1px solid #ffffff99;border-radius:50%;background:repeating-conic-gradient(from 0deg,transparent 0deg 14deg,#ffffff55 14.5deg 15deg,transparent 15.5deg 30deg),repeating-radial-gradient(circle at center,transparent 0 13px,#ffffff55 14px 15px,transparent 16px 27px);box-shadow:0 0 24px #ffffff22}
+.app-shell[data-theme="spider-city"] .theme-art-spider .theme-artwork b{width:120%;height:54%;right:-10%;bottom:-10%;border:0;border-radius:0;background:linear-gradient(90deg,#111b31 0 9%,transparent 9% 14%,#17233b 14% 28%,transparent 28% 33%,#111b31 33% 48%,transparent 48% 54%,#17233b 54% 70%,transparent 70% 76%,#111b31 76%)}
