@@ -100,7 +100,7 @@ function selfcarePage(){
  (history.length?'<div class="selfcare-history-list">'+history.map(x=>'<article class="selfcare-history-card"><div class="history-date">'+esc(new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long'}).format(new Date(x.date+'T12:00:00')))+'<small>'+esc(moods.find(m=>m[0]===x.mood)?.[1]||'ثبت‌شده')+'</small></div><div class="history-progress"><span>'+faDigits((x.care||[]).length)+' مراقبت انجام‌شده</span><div><i style="width:'+Math.round((x.care||[]).length/careItems.length*100)+'%"></i></div></div><button class="remove-btn" data-remove="selfcare" data-id="'+x.id+'" aria-label="حذف ثبت">×</button>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'</article>').join('')+'</div>':empty('هنوز گزارشی ثبت نکردی. از همین امروز شروع کن.'))+'</section>';
 }
 
-const greet = () => new Date().getHours() < 11 ? 'صبح بخیر' : new Date().getHours() < 17 ? 'ظهر بخیر' : 'عصر بخیر';
+const greet = () => { const h = new Date().getHours(); return h >= 5 && h < 11 ? 'صبح بخیر' : h >= 11 && h < 16 ? 'ظهر بخیر' : h >= 16 && h < 20 ? 'عصر بخیر' : 'شب بخیر'; };
 function toast(msg) {
   let el = document.querySelector('.toast');
   if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.append(el); }
@@ -135,14 +135,14 @@ function home() {
  </section>
  <section class="content-panel home-quick-panel">
   <div class="panel-heading"><div><span class="eyebrow">A SMALL START</span><h2>از همین‌جا شروع کن</h2></div></div>
-  <form class="add-form home-add-form" data-form="tasks"><input name="value" maxlength="120" required placeholder="یک کار کوچک برای امروز...">'+pickerMarkup('date')+'<button class="add-btn" aria-label="افزودن کار">＋</button></form>
+  <form class="add-form home-add-form" data-form="tasks"><input name="value" maxlength="120" required placeholder="یک کار کوچک برای امروز...">${pickerMarkup('date')}<button class="add-btn" aria-label="افزودن کار">＋</button></form>
   <div class="home-shortcuts">
    <button class="shortcut-chip" data-go="habits"><span>✳</span> عادت‌ها</button>
    <button class="shortcut-chip" data-go="goals"><span>◇</span> هدف‌ها</button>
    <button class="shortcut-chip" data-go="journal"><span>▤</span> دفتر روزانه</button>
   </div>
  </section>
- <section class="quote-panel"><span class="quote-mark">“</span><p>'+esc(dailyQuote())+'</p><small class="quote-day-label">جمله‌ی امروز · '+esc(date())+'</small><span class="quote-line"></span></section>`;
+ <section class="quote-panel"><span class="quote-mark">“</span><p>${esc(dailyQuote())}</p><small class="quote-day-label">جمله‌ی امروز · ${esc(date())}</small><span class="quote-line"></span></section>`;
 }
 function tasksPage(){
  const items=[...(state.tasks||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
