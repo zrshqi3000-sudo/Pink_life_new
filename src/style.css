@@ -129,3 +129,44 @@ body{
 .shortcut-chip{display:flex;align-items:center;gap:6px;border:1px solid #f3e5ed;background:linear-gradient(145deg,#fff,#fff8fb);border-radius:999px;padding:8px 11px;color:#98758b;font-size:10px;transition:transform .2s,box-shadow .2s}
 .shortcut-chip span{color:#c987a8;font-size:13px}
 .shortcut-chip:active{transform:scale(.96)}
+
+
+/* Fixed floating navigation, designed as a primary app control */
+.main-content{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.bottom-nav{
+  position:fixed;z-index:20;
+  bottom:max(12px,env(safe-area-inset-bottom));
+  left:50%;transform:translateX(-50%);
+  width:min(calc(100% - 24px),470px);
+  min-height:72px;padding:8px 9px;
+  display:flex;align-items:stretch;justify-content:space-between;gap:4px;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  border:1px solid rgba(255,255,255,.92);border-radius:25px;
+  background:rgba(255,252,254,.84);
+  -webkit-backdrop-filter:blur(24px) saturate(1.45);
+  backdrop-filter:blur(24px) saturate(1.45);
+  box-shadow:0 12px 38px rgba(112,76,101,.17),inset 0 1px 0 #fff;
+}
+.bottom-nav::-webkit-scrollbar{display:none}
+.nav-button{
+  position:relative;flex:1 0 56px;min-width:56px;height:56px;
+  border:0;border-radius:17px;background:transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  color:#a990a1;transition:background .24s ease,color .24s ease,transform .24s ease;
+}
+.nav-button .nav-icon{font-size:20px;line-height:1.05;font-style:normal}
+.nav-button small{font-size:9px;white-space:nowrap;line-height:1.2}
+.nav-button .nav-indicator{
+  position:absolute;bottom:2px;width:13px;height:3px;border-radius:4px;
+  background:transparent;transition:width .24s ease,background .24s ease;
+}
+.nav-button.active{
+  color:#a95782;
+  background:linear-gradient(145deg,rgba(250,229,240,.98),rgba(240,232,249,.95));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 4px 12px rgba(191,133,164,.10);
+  transform:translateY(-2px);
+}
+.nav-button.active .nav-indicator{width:18px;background:linear-gradient(90deg,#d98fb4,#b99bd5)}
+.nav-button:focus-visible{outline:2px solid #ca8eae;outline-offset:2px}
+@media(max-width:360px){.bottom-nav{width:calc(100% - 16px);padding-inline:6px;gap:2px}.nav-button{flex-basis:52px;min-width:52px}.nav-button small{font-size:8px}}
+@media(prefers-reduced-motion:no-preference){.nav-button:active{transform:scale(.94)}}
