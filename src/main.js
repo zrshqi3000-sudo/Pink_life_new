@@ -1,7 +1,7 @@
 import './style.css';
 
 const KEY = 'pink-life-v1';
-const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], selfcare: [], routines: [], finance: [], theme: 'pink' };
+const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], selfcare: [], routines: [], finance: [], vision: [], theme: 'pink' };
 let state;
 try { state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
 catch { state = { ...defaults }; }
@@ -160,6 +160,15 @@ function financePage(){
  '<section class="finance-history"><div class="section-title"><div><span class="eyebrow">MONEY FLOW</span><h2>تراکنش‌های اخیر</h2></div><span class="tiny-date">'+faDigits(records.length)+' مورد</span></div>'+(rows?'<div class="content-panel finance-list">'+rows+'</div>':empty('هنوز درآمد یا هزینه‌ای ثبت نکردی.'))+'</section>';
 }
 
+
+function visionPage(){
+ const items=state.vision||[];
+ const cards=[...items].reverse().map(x=>'<article class="vision-card">'+(x.image?'<img class="vision-image" src="'+x.image+'" alt="'+esc(x.title)+'">':'<div class="vision-art"><span>✧</span></div>')+'<div class="vision-card-body"><small>'+esc(x.date?jalaliDateLabel(x.date):'بدون تاریخ')+'</small><h3>'+esc(x.title)+'</h3>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'<button class="remove-btn" data-remove="vision" data-id="'+x.id+'" aria-label="حذف آرزو">×</button></div></article>').join('');
+ return heading('vision','تصویرها و خواسته‌هایی که می‌خواهی به زندگی‌ات نزدیک‌ترشان کنی.')+
+ '<section class="content-panel vision-create"><div class="panel-heading"><div><span class="eyebrow">DREAM IT · PLAN IT</span><h2>آرزوی تازه‌ات را ثبت کن</h2></div></div><form class="vision-form" data-form="vision"><label>عنوان آرزو<input name="title" maxlength="80" required placeholder="مثلاً سفر به یک شهر تازه"></label><label>توضیحات یا قدم اول<textarea name="note" maxlength="700" placeholder="چرا این آرزو برایت مهم است؟ اولین قدمت چیست؟"></textarea></label><label class="vision-upload"><span>＋</span><strong>افزودن تصویر</strong><small>یک عکس از گالری انتخاب کن، حداکثر ۱٫۵ مگابایت</small><input type="file" name="image" accept="image/*"></label>'+pickerMarkup('date',iso(new Date()))+'<button class="add-btn" type="submit">ثبت در تابلوی آرزوها <span>✧</span></button></form></section>'+
+ '<section class="vision-board"><div class="section-title"><div><span class="eyebrow">YOUR VISION</span><h2>چیزهایی که به سویشان می‌روی</h2></div><span class="tiny-date">'+faDigits(items.length)+' آرزو</span></div>'+(cards?'<div class="vision-grid">'+cards+'</div>':empty('اولین آرزویت را ثبت کن و به آن یک جای مشخص بده.'))+'</section>';
+}
+
 function more() {
  const items=[['calendar','تقویم و روزهای خاص','▦'],['selfcare','مراقبت از خود','♡'],['routines','روتین‌های روزانه','◷'],['finance','مدیریت مالی','◈'],['vision','تابلوی آرزوها','✧'],['settings','تنظیمات و پشتیبان‌گیری','⚙']];
  return heading('more','هر چیزی که برای زندگی روزمره‌ات نیاز داری.')+'<div class="more-grid">'+items.map(x=>'<button class="more-tile" data-go="'+x[0]+'"><span>'+x[2]+'</span><strong>'+x[1]+'</strong><b>←</b></button>').join('')+'</div>';
@@ -171,7 +180,7 @@ function settings() {
 }
 const FormDataDate = f => new FormData(f).get('date')?.toString() || '';
 function render() {
- const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():p==='finance'?financePage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
+ const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():p==='finance'?financePage():p==='vision'?visionPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
  app.innerHTML='<div class="app-shell" data-theme="'+esc(state.theme)+'"><header class="topbar"><div class="brand"><img class="brand-logo" src="/pink-life-mark.svg" alt="" width="39" height="39"><span><b>pink life</b><small>زندگی به سبک تو</small></span></div><button class="avatar-btn" data-go="settings">'+(state.name?esc(state.name[0]):'♡')+'</button></header><main class="main-content"><div class="page-view">'+page+'</div></main><nav class="bottom-nav" aria-label="منوی اصلی">'+nav.map(n=>'<button type="button" class="nav-button '+(state.active===n[0]?'active':'')+'" data-nav="'+n[0]+'" aria-current="'+(state.active===n[0]?'page':'false')+'"><span class="nav-icon">'+n[2]+'</span><small>'+n[1]+'</small><i class="nav-indicator"></i></button>').join('')+'</nav></div>';
 }
 app.addEventListener('click',e=>{
@@ -198,6 +207,7 @@ app.addEventListener('submit',e=>{
  const key=f.dataset.form;
   const value=new FormData(f).get('value')?.toString().trim();if(!value&&key!=='selfcare')return;
  if(key==='routines'){const fd=new FormData(f);state.routines.push({id:id(),title:value,period:fd.get('period')||'morning',date:fd.get('date')||'',doneDates:[]});save();render();toast('به روتینت اضافه شد.');return;}
+ if(key==='vision'){const fd=new FormData(f),title=String(fd.get('title')||'').trim(),file=fd.get('image');if(!title){toast('برای آرزویت یک عنوان بنویس.');return;}const add=image=>{state.vision=state.vision||[];state.vision.push({id:id(),title,note:String(fd.get('note')||'').trim(),image,date:fd.get('date')||iso(new Date())});save();render();toast('آرزویت به تابلو اضافه شد.');};if(file&&file.size){if(file.size>1572864){toast('حجم تصویر باید کمتر از ۱٫۵ مگابایت باشد.');return;}const reader=new FileReader();reader.onload=()=>add(String(reader.result));reader.onerror=()=>toast('خواندن تصویر ناموفق بود.');reader.readAsDataURL(file);}else add('');return;}
  if(key==='finance'){const fd=new FormData(f),amount=Number(fd.get('value'));if(!Number.isFinite(amount)||amount<=0){toast('مبلغ معتبر وارد کن.');return;}state.finance=state.finance||[];state.finance.push({id:id(),type:fd.get('type')||'expense',amount,title:String(fd.get('title')||'').trim(),category:fd.get('category')||'سایر',date:fd.get('date')||iso(new Date())});save();render();toast('تراکنش ثبت شد.');return;}
  if(key==='selfcare'){const fd=new FormData(f),entryDate=fd.get('date')||iso(new Date()),entry={id:(state.selfcare.find(x=>x.date===entryDate)?.id||id()),date:entryDate,mood:fd.get('mood'),care:fd.getAll('care').map(Number),note:String(fd.get('note')||'').trim()};const index=state.selfcare.findIndex(x=>x.date===entryDate);if(index>=0)state.selfcare[index]=entry;else state.selfcare.push(entry);selfcareSelectedDate=entryDate;save();render();toast('گزارش مراقبت ذخیره شد.');return;}
  if(key==='notes')state.notes.push({id:id(),body:value,date:FormDataDate(f)||iso(new Date())});
