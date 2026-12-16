@@ -140,10 +140,15 @@ function listPage(k) {
  const subtitles={tasks:'کارهایت را از ذهن بیرون بیاور و مرتب کن.',habits:'تغییرهای بزرگ از تکرارهای کوچک ساخته می‌شوند.',goals:'آرزوهایت را بنویس تا مسیرشان پیدا شود.'};
  return heading(k,subtitles[k])+form+(rows?'<div class="content-panel data-list">'+rows+'</div>':empty(labels[k]+' را اینجا ثبت کن.'));
 }
+
+let journalShowArchive=false,journalQuery='';
 function journal() {
+ const all=state.notes||[],visible=all.filter(n=>!!n.archived===journalShowArchive&&(!journalQuery||((n.body||'')+' '+(n.category||'')).toLocaleLowerCase().includes(journalQuery.toLocaleLowerCase())));
+ const cards=[...visible].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(n=>'<article class="note-card journal-entry">'+(n.image?'<img class="journal-photo" src="'+n.image+'" alt="تصویر یادداشت">':'')+'<div class="journal-entry-head"><span class="journal-category">'+esc(n.category||'روزمره')+'</span><small>'+esc(n.date?jalaliDateLabel(n.date):'')+'</small></div><p>'+esc(n.body)+'</p><div class="journal-entry-actions"><button type="button" data-archive-note="'+n.id+'">'+(n.archived?'بازگرداندن به دفتر':'انتقال به آرشیو')+'</button><button type="button" class="remove-btn" data-remove="notes" data-id="'+n.id+'" aria-label="حذف یادداشت">×</button></div></article>').join('');
  return heading('journal','چند خط برای خودت، بدون قضاوت و عجله.')+
- '<form class="journal-form" data-form="notes"><textarea name="value" maxlength="3000" required placeholder="امروز چه چیزی در ذهنت می‌گذرد؟"></textarea>'+pickerMarkup('date',iso(new Date()))+'<button class="add-btn">ثبت در دفتر <span>＋</span></button></form>'+
- (state.notes.length?'<div class="notes">'+[...state.notes].reverse().map(n=>'<article class="note-card"><small>'+esc(n.date?.includes('-')?jalaliDateLabel(n.date):n.date)+'</small><p>'+esc(n.body)+'</p><button class="remove-btn" data-remove="notes" data-id="'+n.id+'">×</button></article>').join('')+'</div>':empty('صفحه‌ی اول دفترت هنوز سفید است.'));
+ '<form class="journal-form" data-form="notes"><label class="journal-field-label">یادداشت تازه</label><textarea name="value" maxlength="3000" required placeholder="امروز چه چیزی در ذهنت می‌گذرد؟"></textarea><div class="journal-form-row"><label>دسته‌بندی<select name="category"><option>روزمره</option><option>احساسات</option><option>خاطره</option><option>قدردانی</option><option>ایده‌ها</option><option>هدف‌ها</option></select></label>'+pickerMarkup('date',iso(new Date()))+'</div><label class="journal-photo-pick"><span>＋</span><strong>افزودن عکس به یادداشت</strong><small>حداکثر ۱ مگابایت</small><input type="file" name="image" accept="image/*"></label><button class="add-btn" type="submit">ثبت در دفتر <span>＋</span></button></form>'+
+ '<section class="journal-entries"><div class="journal-tools"><input type="search" data-journal-search placeholder="جست‌وجو در نوشته‌ها..." value="'+esc(journalQuery)+'"><button type="button" data-journal-archive>'+ (journalShowArchive?'نمایش دفتر اصلی':'مشاهده‌ی آرشیو')+' ('+faDigits(all.filter(n=>!!n.archived===!journalShowArchive).length)+')</button></div>'+
+ (cards?'<div class="notes">'+cards+'</div>':empty(journalShowArchive?'آرشیوت فعلاً خالی است.':'هنوز چیزی در دفترت ننوشته‌ای.'))+'</section>';
 }
 
 function financePage(){
@@ -196,6 +201,8 @@ app.addEventListener('click',e=>{
  if(pickerClear){const name=pickerClear.dataset.pickerClear;app.querySelector('[data-date-value="'+name+'"]').value='';app.querySelector('[data-date-label="'+name+'"]').textContent='انتخاب تاریخ';app.querySelector('[data-date-pop="'+name+'"]').hidden=true;return;}
  const month=e.target.closest('[data-month]');if(month){const direction=Number(month.dataset.month);const anchor=new Date(calendarAnchorDate+'T12:00:00');const current=jalaliParts(anchor);let probe=new Date(anchor);probe.setDate(probe.getDate()+direction*32);for(let i=0;i<35;i++){const q=jalaliParts(probe);if(q.year!==current.year||q.month!==current.month)break;probe.setDate(probe.getDate()+direction);}calendarAnchorDate=iso(probe);selectedCalendarDate=iso(probe);render();return;}
  const day=e.target.closest('[data-calendar-date]');if(day){selectedCalendarDate=day.dataset.calendarDate;render();return;}
+ const archiveNote=e.target.closest('[data-archive-note]');if(archiveNote){const note=state.notes.find(n=>n.id===archiveNote.dataset.archiveNote);if(note)note.archived=!note.archived;save();render();return;}
+ const archiveToggle=e.target.closest('[data-journal-archive]');if(archiveToggle){journalShowArchive=!journalShowArchive;journalQuery='';render();return;}
  const remove=e.target.closest('[data-remove]');
  if(remove){state[remove.dataset.remove]=state[remove.dataset.remove].filter(x=>x.id!==remove.dataset.id);save();render();return;}
  if(e.target.closest('[data-save-profile]')){state.name=document.querySelector('#name').value.trim();state.birthday=document.querySelector('[data-date-value="birthday"]').value;save();render();toast('اطلاعات ذخیره شد.');}
@@ -206,15 +213,16 @@ app.addEventListener('submit',e=>{
  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
  const key=f.dataset.form;
   const value=new FormData(f).get('value')?.toString().trim();if(!value&&key!=='selfcare'&&key!=='vision')return;
+ if(key==='notes'){const fd=new FormData(f),body=String(fd.get('value')||'').trim(),file=fd.get('image');if(!body)return;const add=image=>{state.notes=state.notes||[];state.notes.push({id:id(),body,category:fd.get('category')||'روزمره',date:fd.get('date')||iso(new Date()),image,archived:false});save();render();toast('یادداشت در دفترت ثبت شد.');};if(file&&file.size){if(file.size>1048576){toast('حجم عکس باید کمتر از ۱ مگابایت باشد.');return;}const reader=new FileReader();reader.onload=()=>add(String(reader.result));reader.onerror=()=>toast('خواندن عکس ناموفق بود.');reader.readAsDataURL(file);}else add('');return;}
  if(key==='routines'){const fd=new FormData(f);state.routines.push({id:id(),title:value,period:fd.get('period')||'morning',date:fd.get('date')||'',doneDates:[]});save();render();toast('به روتینت اضافه شد.');return;}
  if(key==='vision'){const fd=new FormData(f),title=String(fd.get('title')||'').trim(),file=fd.get('image');if(!title){toast('برای آرزویت یک عنوان بنویس.');return;}const add=image=>{state.vision=state.vision||[];state.vision.push({id:id(),title,note:String(fd.get('note')||'').trim(),image,date:fd.get('date')||iso(new Date())});save();render();toast('آرزویت به تابلو اضافه شد.');};if(file&&file.size){if(file.size>1572864){toast('حجم تصویر باید کمتر از ۱٫۵ مگابایت باشد.');return;}const reader=new FileReader();reader.onload=()=>add(String(reader.result));reader.onerror=()=>toast('خواندن تصویر ناموفق بود.');reader.readAsDataURL(file);}else add('');return;}
  if(key==='finance'){const fd=new FormData(f),amount=Number(fd.get('value'));if(!Number.isFinite(amount)||amount<=0){toast('مبلغ معتبر وارد کن.');return;}state.finance=state.finance||[];state.finance.push({id:id(),type:fd.get('type')||'expense',amount,title:String(fd.get('title')||'').trim(),category:fd.get('category')||'سایر',date:fd.get('date')||iso(new Date())});save();render();toast('تراکنش ثبت شد.');return;}
  if(key==='selfcare'){const fd=new FormData(f),entryDate=fd.get('date')||iso(new Date()),entry={id:(state.selfcare.find(x=>x.date===entryDate)?.id||id()),date:entryDate,mood:fd.get('mood'),care:fd.getAll('care').map(Number),note:String(fd.get('note')||'').trim()};const index=state.selfcare.findIndex(x=>x.date===entryDate);if(index>=0)state.selfcare[index]=entry;else state.selfcare.push(entry);selfcareSelectedDate=entryDate;save();render();toast('گزارش مراقبت ذخیره شد.');return;}
- if(key==='notes')state.notes.push({id:id(),body:value,date:FormDataDate(f)||iso(new Date())});
- else if(key==='events'){const eventDate=FormDataDate(f);if(!eventDate){toast('اول یک روز را انتخاب کن.');return;}state.events.push({id:id(),title:value,date:eventDate});}
+ if(key==='events'){const eventDate=FormDataDate(f);if(!eventDate){toast('اول یک روز را انتخاب کن.');return;}state.events.push({id:id(),title:value,date:eventDate});}
  else state[key].push({id:id(),title:value,done:false,date:FormDataDate(f)});
  save();render();toast('با موفقیت ذخیره شد.');
 });
+app.addEventListener('input',e=>{if(e.target.matches('[data-journal-search]')){journalQuery=e.target.value;const cursor=e.target.selectionStart;render();const field=app.querySelector('[data-journal-search]');field.focus();field.setSelectionRange(cursor,cursor);}});
 app.addEventListener('change',e=>{
  if(e.target.matches('[data-routine-toggle]')){const item=state.routines.find(x=>x.id===e.target.dataset.routineToggle);if(item){item.doneDates=item.doneDates||[];const today=iso(new Date());item.doneDates=e.target.checked?[...new Set([...item.doneDates,today])]:item.doneDates.filter(d=>d!==today);save();render();}return;}
  if(e.target.matches('[data-task]')){const t=state.tasks.find(x=>x.id===e.target.dataset.task);if(t)t.done=e.target.checked;save();render();}
