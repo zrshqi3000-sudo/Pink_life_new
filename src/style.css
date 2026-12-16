@@ -118,3 +118,14 @@ body{
   .round-btn,.avatar-btn,.link-btn,.remove-btn{transition:transform .22s ease,background .22s ease,box-shadow .22s ease}
   .round-btn:active,.avatar-btn:active,.remove-btn:active{transform:scale(.92)}
 }
+
+
+/* Home quick actions */
+.home-quick-panel{margin-top:14px;padding:17px 15px}
+.home-add-form{margin:13px 0 11px}
+.home-add-form input{background:rgba(255,255,255,.82)}
+.home-add-form .add-btn{width:45px;min-width:45px;padding:0;font-size:21px}
+.home-shortcuts{display:flex;gap:7px;flex-wrap:wrap}
+.shortcut-chip{display:flex;align-items:center;gap:6px;border:1px solid #f3e5ed;background:linear-gradient(145deg,#fff,#fff8fb);border-radius:999px;padding:8px 11px;color:#98758b;font-size:10px;transition:transform .2s,box-shadow .2s}
+.shortcut-chip span{color:#c987a8;font-size:13px}
+.shortcut-chip:active{transform:scale(.96)}
