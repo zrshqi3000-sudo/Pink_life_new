@@ -1,7 +1,9 @@
 import './style.css';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import { Capacitor } from '@capacitor/core';
 
 const KEY = 'pink-life-v1';
-const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], selfcare: [], routines: [], finance: [], vision: [], theme: 'pink' };
+const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], selfcare: [], routines: [], finance: [], vision: [], reminders: { enabled:false, time:'09:00', habits:true, tasks:true, routines:true, birthday:true }, theme: 'pink' };
 let state;
 try { state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
 catch { state = { ...defaults }; }
@@ -96,7 +98,7 @@ function toast(msg) {
   clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('visible'), 2300);
 }
 const nav = [['home','خانه','⌂'],['tasks','کارها','✓'],['habits','عادت‌ها','✳'],['goals','آرزوها','◇'],['journal','دفتر من','▤'],['more','بیشتر','▦']];
-const title = {home:'خانه‌ی من',tasks:'کارهای من',habits:'عادت‌های من',goals:'آرزوها و هدف‌ها',journal:'دفتر روزانه',more:'همه‌ی بخش‌ها',settings:'تنظیمات',calendar:'تقویم و روزهای خاص',selfcare:'مراقبت از خود',routines:'روتین‌های روزانه',finance:'مدیریت مالی',vision:'تابلوی آرزوها',achievements:'دستاوردها و چالش‌ها'};
+const title = {home:'خانه‌ی من',tasks:'کارهای من',habits:'عادت‌های من',goals:'آرزوها و هدف‌ها',journal:'دفتر روزانه',more:'همه‌ی بخش‌ها',settings:'تنظیمات',calendar:'تقویم و روزهای خاص',selfcare:'مراقبت از خود',routines:'روتین‌های روزانه',finance:'مدیریت مالی',vision:'تابلوی آرزوها',achievements:'دستاوردها و چالش‌ها',reminders:'یادآوری‌ها و اعلان‌ها'};
 function heading(k, sub) { return '<div class="page-heading"><span class="eyebrow">'+date()+'</span><h1>'+title[k]+'</h1><p>'+sub+'</p></div>'; }
 function empty(msg) { return '<div class="empty"><span class="empty-flower">✳</span><p>'+msg+'</p></div>'; }
 function home() {
@@ -212,8 +214,41 @@ function achievementsPage(){
  '<section class="achievement-section"><div class="section-title"><div><span class="eyebrow">MILESTONES</span><h2>نشان‌های تو</h2></div><span class="tiny-date">'+faDigits(unlocked)+' بازشده</span></div><div class="achievement-grid">'+badgeCards+'</div></section>';
 }
 
+
+function remindersPage(){
+ const r={...defaults.reminders,...(state.reminders||{})};
+ return heading('reminders','یادآوری‌های آرام و به‌موقع، برای چیزهایی که برایت مهم‌اند.')+
+ '<section class="content-panel reminder-panel"><div class="reminder-master"><div><span class="eyebrow">GENTLE REMINDERS</span><h2>یادآوری‌های پینک لایف</h2><p>زمانی را انتخاب کن که دوست داری همراهت باشم.</p></div><label class="switch"><input type="checkbox" name="enabled" form="reminder-settings" '+(r.enabled?'checked':'')+'><span></span></label></div>'+
+ '<form id="reminder-settings" class="reminder-form"><label>ساعت یادآوری روزانه<input type="time" name="time" value="'+esc(r.time||'09:00')+'"></label><div class="reminder-options">'+[['tasks','کارهای روزانه'],['habits','پیگیری عادت‌ها'],['routines','روتین‌های شخصی'],['birthday','تبریک تولد']].map(([k,t])=>'<label class="reminder-option"><span>'+t+'</span><input type="checkbox" name="'+k+'" '+(r[k]?'checked':'')+'><i></i></label>').join('')+'</div><button class="add-btn" type="submit">ذخیره و فعال‌سازی یادآوری‌ها</button></form></section>'+
+ '<p class="reminder-note">برای نمایش اعلان‌ها در اندروید، اجازه‌ی اعلان‌ها باید از طرف خودت تأیید شود. می‌توانی هر زمان این گزینه‌ها را خاموش کنی.</p>';
+}
+async function applyReminders(){
+ const r={...defaults.reminders,...(state.reminders||{})};
+ if(!Capacitor.isNativePlatform()) { toast('اعلان زمان‌بندی‌شده در نسخه‌ی نصب‌شده‌ی اندروید فعال می‌شود.'); return; }
+ try{
+  const permission=await LocalNotifications.checkPermissions();
+  const granted=permission.display==='granted'?permission:await LocalNotifications.requestPermissions();
+  if(granted.display!=='granted'){toast('اجازه‌ی اعلان‌ها داده نشد. از تنظیمات گوشی هم می‌توانی فعالش کنی.');return;}
+  await LocalNotifications.cancel({notifications:[{id:7101},{id:7102},{id:7103},{id:7104}]});
+  if(!r.enabled){toast('یادآوری‌ها خاموش شدند.');return;}
+  const [hour,minute]=String(r.time||'09:00').split(':').map(Number);
+  const notifications=[];
+  const daily=(id,title,body)=>notifications.push({id,title,body,schedule:{on:{hour,minute},allowWhileIdle:true},smallIcon:'ic_stat_icon_config_sample'});
+  if(r.tasks)daily(7101,'وقت کارهای کوچکت رسیده','یک قدم کوچک هم می‌تواند روزت را جلو ببرد. 🌷');
+  if(r.habits)daily(7102,'به عادت‌هایت سر بزن','برای ساختن تداوم، همین امروز کافی است.');
+  if(r.routines)daily(7103,'زمان روتین توست','چند دقیقه برای خودت کنار بگذار.');
+  if(r.birthday&&state.birthday){
+   const b=new Date(state.birthday+'T12:00:00'),now=new Date(),next=new Date(now.getFullYear(),b.getMonth(),b.getDate(),hour,minute);
+   if(next<=now)next.setFullYear(next.getFullYear()+1);
+   notifications.push({id:7104,title:(state.name?state.name+'، ':'')+'تولدت مبارک! 🎂',body:'پینک لایف امروز را به افتخار تو جشن می‌گیرد.',schedule:{at:next,allowWhileIdle:true}});
+  }
+  if(notifications.length)await LocalNotifications.schedule({notifications});
+  toast('یادآوری‌ها با موفقیت زمان‌بندی شدند.');
+ }catch(err){console.error(err);toast('زمان‌بندی اعلان‌ها انجام نشد. نسخه‌ی اندروید را دوباره بساز و مجوز اعلان را بررسی کن.');}
+}
+
 function more() {
- const items=[['calendar','تقویم و روزهای خاص','▦'],['selfcare','مراقبت از خود','♡'],['routines','روتین‌های روزانه','◷'],['finance','مدیریت مالی','◈'],['vision','تابلوی آرزوها','✧'],['achievements','دستاوردها و چالش‌ها','🏅'],['settings','تنظیمات و پشتیبان‌گیری','⚙']];
+ const items=[['calendar','تقویم و روزهای خاص','▦'],['selfcare','مراقبت از خود','♡'],['routines','روتین‌های روزانه','◷'],['finance','مدیریت مالی','◈'],['vision','تابلوی آرزوها','✧'],['achievements','دستاوردها و چالش‌ها','🏅'],['reminders','یادآوری‌ها و اعلان‌ها','◷'],['settings','تنظیمات و پشتیبان‌گیری','⚙']];
  return heading('more','هر چیزی که برای زندگی روزمره‌ات نیاز داری.')+'<div class="more-grid">'+items.map(x=>'<button class="more-tile" data-go="'+x[0]+'"><span>'+x[2]+'</span><strong>'+x[1]+'</strong><b>←</b></button>').join('')+'</div>';
 }
 function settings() {
@@ -223,9 +258,10 @@ function settings() {
 }
 const FormDataDate = f => new FormData(f).get('date')?.toString() || '';
 function render() {
- const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():p==='finance'?financePage():p==='vision'?visionPage():p==='achievements'?achievementsPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
+ const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():p==='finance'?financePage():p==='vision'?visionPage():p==='achievements'?achievementsPage():p==='reminders'?remindersPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
  app.innerHTML='<div class="app-shell" data-theme="'+esc(state.theme)+'"><header class="topbar"><div class="brand"><img class="brand-logo" src="/pink-life-mark.svg" alt="" width="39" height="39"><span><b>pink life</b><small>زندگی به سبک تو</small></span></div><button class="avatar-btn" data-go="settings">'+(state.name?esc(state.name[0]):'♡')+'</button></header><main class="main-content"><div class="page-view">'+page+'</div></main><nav class="bottom-nav" aria-label="منوی اصلی">'+nav.map(n=>'<button type="button" class="nav-button '+(state.active===n[0]?'active':'')+'" data-nav="'+n[0]+'" aria-current="'+(state.active===n[0]?'page':'false')+'"><span class="nav-icon">'+n[2]+'</span><small>'+n[1]+'</small><i class="nav-indicator"></i></button>').join('')+'</nav></div>';
 }
+app.addEventListener('submit',async e=>{const f=e.target.closest('#reminder-settings');if(!f)return;e.preventDefault();const fd=new FormData(f);state.reminders={enabled:fd.get('enabled')==='on',time:fd.get('time')||'09:00',tasks:fd.get('tasks')==='on',habits:fd.get('habits')==='on',routines:fd.get('routines')==='on',birthday:fd.get('birthday')==='on'};save();await applyReminders();render();});
 app.addEventListener('click',e=>{
  const go=e.target.closest('[data-go],[data-nav]');
  if(go){state.active=go.dataset.go||go.dataset.nav;save();render();return;}
