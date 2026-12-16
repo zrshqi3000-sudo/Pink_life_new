@@ -1,7 +1,7 @@
 import './style.css';
 
 const KEY = 'pink-life-v1';
-const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], theme: 'pink' };
+const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], selfcare: [], theme: 'pink' };
 let state;
 try { state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
 catch { state = { ...defaults }; }
@@ -37,7 +37,24 @@ function calendarPage(){
  (selectedEvents.length?'<div class="event-list">'+selectedEvents.map(x=>'<div class="event-row"><span class="event-dot"></span><span>'+esc(x.title)+'</span><button class="remove-btn" data-remove="events" data-id="'+x.id+'">×</button></div>').join('')+'</div>':empty('برای این روز هنوز مناسبتی ثبت نکردی.'))+
  '<form class="event-form" data-form="events"><input type="hidden" name="date" value="'+esc(selected)+'"><input name="value" maxlength="100" required placeholder="نام روز یا مناسبت..."><button class="add-btn">ثبت روز <span>＋</span></button></form></section>';
 }
-const greet = () => new Date().getHours() < 11 ? 'صبح بخیر' : new Date().getHours() < 17 ? 'ظهر بخیر' : 'عصر بخیر';
+
+function selfcarePage(){
+ const today=iso(new Date()), todayLog=(state.selfcare||[]).find(x=>x.date===today);
+ const moods=[['great','عالی','☀'],['good','خوب','☼'],['okay','معمولی','◒'],['low','بی‌حوصله','☁'],['hard','روز سختی دارم','☂']];
+ const careItems=['نوشیدن آب کافی','غذای کامل و مقوی','کمی حرکت یا پیاده‌روی','استراحت و خواب کافی','چند دقیقه آرامش و تنفس','رسیدگی به پوست و بهداشت'];
+ const selected=new Set(todayLog?.care||[]);
+ const moodOptions=moods.map(([v,label,icon])=>'<label class="mood-option"><input type="radio" name="mood" value="'+v+'" '+(todayLog?.mood===v?'checked':'')+' required><span class="mood-symbol">'+icon+'</span><small>'+label+'</small></label>').join('');
+ const careOptions=careItems.map((x,i)=>'<label class="care-option"><input type="checkbox" name="care" value="'+i+'" '+(selected.has(i)?'checked':'')+'><span class="care-check">✓</span><span>'+x+'</span></label>').join('');
+ const history=[...(state.selfcare||[])].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,14);
+ return heading('selfcare','حال خودت را ثبت کن؛ مراقبت‌های کوچک هم مهم‌اند.')+
+ '<form class="selfcare-form" data-form="selfcare">'+
+ '<section class="content-panel mood-panel"><div class="panel-heading"><div><span class="eyebrow">HOW ARE YOU?</span><h2>امروز چه حسی داری؟</h2></div><span class="selfcare-date">'+esc(date())+'</span></div><div class="mood-options">'+moodOptions+'</div></section>'+
+ '<section class="content-panel care-panel"><div class="panel-heading"><div><span class="eyebrow">GENTLE CARE</span><h2>امروز از خودت مراقبت کردی؟</h2></div></div><div class="care-options">'+careOptions+'</div></section>'+
+ '<section class="content-panel care-note-panel"><label for="care-note">چیزی هست که بخواهی درباره‌ی امروزت بنویسی؟</label><textarea id="care-note" name="note" maxlength="700" placeholder="بدون قضاوت، حال و هوایت را بنویس...">'+esc(todayLog?.note||'')+'</textarea><button class="add-btn" type="submit">ذخیره‌ی حال امروز <span>♡</span></button></section></form>'+
+ '<section class="selfcare-history"><div class="section-title"><div><span class="eyebrow">YOUR JOURNEY</span><h2>رد پای مراقبتت</h2></div></div>'+
+ (history.length?'<div class="selfcare-history-list">'+history.map(x=>'<article class="selfcare-history-card"><div class="history-date">'+esc(new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long'}).format(new Date(x.date+'T12:00:00')))+'<small>'+esc(moods.find(m=>m[0]===x.mood)?.[1]||'ثبت‌شده')+'</small></div><div class="history-progress"><span>'+faDigits((x.care||[]).length)+' مراقبت انجام‌شده</span><div><i style="width:'+Math.round((x.care||[]).length/careItems.length*100)+'%"></i></div></div><button class="remove-btn" data-remove="selfcare" data-id="'+x.id+'" aria-label="حذف ثبت">×</button>'+(x.note?'<p>'+esc(x.note)+'</p>':'')+'</article>').join('')+'</div>':empty('هنوز گزارشی ثبت نکردی. از همین امروز شروع کن.'))+'</section>';
+}
+\nconst greet = () => new Date().getHours() < 11 ? 'صبح بخیر' : new Date().getHours() < 17 ? 'ظهر بخیر' : 'عصر بخیر';
 function toast(msg) {
   let el = document.querySelector('.toast');
   if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.append(el); }
@@ -104,7 +121,7 @@ function settings() {
  '<section class="content-panel"><div class="panel-heading"><h2>پشتیبان اطلاعات</h2></div><p class="muted">اطلاعاتت را در یک فایل نگه دار و هر زمان خواستی برگردان.</p><div class="button-pair"><button class="soft-btn" data-export>دریافت پشتیبان</button><button class="soft-btn" data-import>بازیابی پشتیبان</button></div><input hidden type="file" id="backup" accept=".json,application/json"></section>';
 }
 function render() {
- const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
+ const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
  app.innerHTML='<div class="app-shell" data-theme="'+esc(state.theme)+'"><header class="topbar"><div class="brand"><span class="brand-symbol">p.</span><span><b>pink life</b><small>زندگی به سبک تو</small></span></div><button class="avatar-btn" data-go="settings">'+(state.name?esc(state.name[0]):'♡')+'</button></header><main class="main-content"><div class="page-view">'+page+'</div></main><nav class="bottom-nav" aria-label="منوی اصلی">'+nav.map(n=>'<button type="button" class="nav-button '+(state.active===n[0]?'active':'')+'" data-nav="'+n[0]+'" aria-current="'+(state.active===n[0]?'page':'false')+'"><span class="nav-icon">'+n[2]+'</span><small>'+n[1]+'</small><i class="nav-indicator"></i></button>').join('')+'</nav></div>';
 }
 app.addEventListener('click',e=>{
@@ -120,6 +137,7 @@ app.addEventListener('submit',e=>{
  const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
  const value=new FormData(f).get('value')?.toString().trim();if(!value)return;
  const key=f.dataset.form;
+ if(key==='selfcare'){const fd=new FormData(f),today=iso(new Date()),entry={id:(state.selfcare.find(x=>x.date===today)?.id||id()),date:today,mood:fd.get('mood'),care:fd.getAll('care').map(Number),note:String(fd.get('note')||'').trim()};const index=state.selfcare.findIndex(x=>x.date===today);if(index>=0)state.selfcare[index]=entry;else state.selfcare.push(entry);save();render();toast('گزارش مراقبت امروز ذخیره شد.');return;}
  if(key==='notes')state.notes.push({id:id(),body:value,date:date()});
  else if(key==='events'){const eventDate=new FormData(f).get('date');if(!eventDate){toast('اول یک روز را انتخاب کن.');return;}state.events.push({id:id(),title:value,date:eventDate});}
  else state[key].push({id:id(),title:value,done:false});
