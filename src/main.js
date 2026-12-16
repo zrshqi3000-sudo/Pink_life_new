@@ -349,6 +349,15 @@ function render() {
 }
 app.addEventListener('submit',async e=>{const f=e.target.closest('#reminder-settings');if(!f)return;e.preventDefault();const fd=new FormData(f);state.reminders={enabled:fd.get('enabled')==='on',time:fd.get('time')||'09:00',tasks:fd.get('tasks')==='on',habits:fd.get('habits')==='on',routines:fd.get('routines')==='on',birthday:fd.get('birthday')==='on'};save();await applyReminders();render();});
 app.addEventListener('click',e=>{
+ const habitMonthButton=e.target.closest('[data-habit-month]');
+ if(habitMonthButton){
+  const direction=Number(habitMonthButton.dataset.habitMonth);
+  const anchor=new Date(habitMonthAnchor+'T12:00:00');
+  const current=jalaliParts(anchor);
+  const probe=new Date(anchor);probe.setDate(probe.getDate()+direction*32);
+  for(let i=0;i<35;i++){const p=jalaliParts(probe);if(p.year!==current.year||p.month!==current.month)break;probe.setDate(probe.getDate()+direction);}
+  habitMonthAnchor=iso(probe);render();return;
+ }
  const taskFilterButton=e.target.closest('[data-task-filter]');
  if(taskFilterButton){taskFilter=taskFilterButton.dataset.taskFilter;render();return;}
  const editTask=e.target.closest('[data-edit-task]');
@@ -397,6 +406,18 @@ app.addEventListener('submit',e=>{
 });
 app.addEventListener('input',e=>{if(e.target.matches('[data-journal-search]')){journalQuery=e.target.value;const cursor=e.target.selectionStart;render();const field=app.querySelector('[data-journal-search]');field.focus();field.setSelectionRange(cursor,cursor);}});
 app.addEventListener('change',e=>{
+ if(e.target.matches('[data-habit-day]')){
+  const habit=state.habits.find(x=>x.id===e.target.dataset.habitDay);
+  if(habit){
+   habit.doneDates=habit.doneDates||[];
+   const selectedDate=e.target.dataset.date;
+   habit.doneDates=e.target.checked
+    ? [...new Set([...habit.doneDates,selectedDate])]
+    : habit.doneDates.filter(d=>d!==selectedDate);
+   save();render();
+  }
+  return;
+ }
  if(e.target.matches('[data-routine-toggle]')){const item=state.routines.find(x=>x.id===e.target.dataset.routineToggle);if(item){item.doneDates=item.doneDates||[];const today=iso(new Date());item.doneDates=e.target.checked?[...new Set([...item.doneDates,today])]:item.doneDates.filter(d=>d!==today);save();render();}return;}
  if(e.target.matches('[data-task]')){const t=state.tasks.find(x=>x.id===e.target.dataset.task);if(t)t.done=e.target.checked;save();render();}
  if(e.target.id==='backup'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result).data;if(!d||!Array.isArray(d.tasks))throw Error();state={...defaults,...d};save();render();toast('پشتیبان بازیابی شد.');}catch{toast('فایل پشتیبان معتبر نیست.');}};r.readAsText(e.target.files[0]);}
