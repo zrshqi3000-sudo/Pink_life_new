@@ -556,3 +556,53 @@ body{
 .timer-actions .add-btn{min-width:130px}
 .focus-timer>.muted{max-width:330px;font-size:10px;line-height:2}
 @media(max-width:380px){.task-summary-strip{gap:5px}.task-summary-strip article{padding:10px 4px}.task-summary-strip strong{font-size:17px}.task-summary-strip span{font-size:8px}}
+
+
+/* Monthly habit planner */
+.habit-month-toolbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:18px 0;padding:12px 14px;border:1px solid rgba(173,112,145,.14);border-radius:20px;background:rgba(255,255,255,.72);box-shadow:0 10px 30px rgba(100,65,90,.05)}
+.habit-month-toolbar strong{font-size:1.05rem;color:var(--ink,#65485a)}
+.habit-month-toolbar button{border:0;border-radius:13px;padding:10px 13px;background:#f8eaf0;color:#98627e;font:inherit}
+.habit-month-toolbar button:last-child{justify-self:end}
+.habit-month-summary{display:flex;align-items:center;gap:18px;margin:16px 0;padding:20px;border:1px solid rgba(173,112,145,.15);border-radius:24px;background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(250,231,241,.76));box-shadow:0 14px 34px rgba(105,65,91,.07)}
+.habit-main-ring,.habit-progress-ring{--ring-value:0deg;display:grid;place-items:center;flex:none;width:104px;aspect-ratio:1;border-radius:50%;background:conic-gradient(#bd7899 var(--ring-value),#f1e7ed 0);position:relative}
+.habit-main-ring:before,.habit-progress-ring:before{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff}
+.habit-main-ring>div{z-index:1;display:grid;text-align:center;gap:2px}
+.habit-main-ring strong{font-size:1.45rem;color:#98627e}
+.habit-main-ring small{font-size:.68rem;color:#9b8993}
+.habit-month-summary h2{margin:5px 0;color:#694c5c;font-size:1.2rem}
+.habit-month-summary h2 small{font-size:.76rem;font-weight:400;color:#9b8993}
+.habit-month-summary p{margin:0;color:#9b8993;font-size:.82rem}
+.habit-create-form{display:flex;gap:10px;margin:18px 0}
+.habit-create-form input{min-width:0;flex:1}
+.habit-table-panel{padding:14px 10px!important;overflow:hidden}
+.habit-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;direction:rtl}
+.habit-month-table{border-collapse:separate;border-spacing:5px 8px;min-width:max-content;width:100%;font-size:.78rem}
+.habit-month-table th,.habit-month-table td{text-align:center;min-width:36px;padding:7px 3px}
+.habit-month-table thead th{color:#9a8491;font-weight:500;background:#fbf4f7;border-radius:10px}
+.habit-month-table thead th span,.habit-month-table thead th small{display:block}
+.habit-month-table thead th small{font-size:.63rem;opacity:.72;margin-top:3px}
+.habit-month-table .habit-sticky-head,.habit-month-table .habit-name-cell{position:sticky;right:0;z-index:2;min-width:132px;max-width:150px;text-align:right;background:#fff9fc;box-shadow:-7px 0 12px rgba(80,50,70,.035)}
+.habit-month-table .habit-sticky-head{z-index:3}
+.habit-name-cell>div{display:grid;gap:5px}
+.habit-name-cell strong{font-size:.8rem;color:#65485a;white-space:normal}
+.habit-name-cell small{font-size:.68rem;color:#a38e9a;font-weight:400}
+.habit-name-cell .remove-btn{margin-top:5px}
+.habit-mini-track{height:5px;border-radius:9px;background:#f1e8ed;overflow:hidden}
+.habit-mini-track i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#d99ab8,#a96b91)}
+.habit-day-check{display:grid;place-items:center;cursor:pointer;min-height:34px}
+.habit-day-check input{position:absolute;opacity:0;width:1px;height:1px}
+.habit-day-check span{width:23px;height:23px;border:1.5px solid #d6c7d0;border-radius:7px;background:#fff;display:block;transition:background .18s,border-color .18s,transform .18s;position:relative}
+.habit-day-check input:checked+span{background:#b87598;border-color:#b87598;transform:scale(.94)}
+.habit-day-check input:checked+span:after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.habit-day-check input:focus-visible+span{outline:3px solid rgba(184,117,152,.25);outline-offset:2px}
+.habit-table-hint{margin:8px 8px 0;color:#a28e99;font-size:.72rem}
+.habit-progress-section{margin:24px 0}
+.habit-progress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.habit-progress-card{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid rgba(173,112,145,.13);border-radius:20px;background:rgba(255,255,255,.82);box-shadow:0 9px 24px rgba(100,65,90,.045)}
+.habit-progress-ring{width:66px}
+.habit-progress-ring:before{inset:6px}
+.habit-progress-ring strong{position:relative;z-index:1;font-size:.9rem;color:#98627e}
+.habit-progress-card>div:last-child{display:grid;gap:5px;min-width:0}
+.habit-progress-card b{color:#65485a;font-size:.86rem;overflow-wrap:anywhere}
+.habit-progress-card small{color:#9b8993;font-size:.72rem}
+@media(max-width:520px){.habit-month-summary{padding:15px;gap:13px}.habit-main-ring{width:88px}.habit-month-table{border-spacing:3px 7px}.habit-month-table th,.habit-month-table td{min-width:32px}.habit-month-table .habit-sticky-head,.habit-month-table .habit-name-cell{min-width:112px}.habit-create-form{flex-direction:column}}
