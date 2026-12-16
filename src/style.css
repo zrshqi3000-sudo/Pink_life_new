@@ -210,3 +210,37 @@ body{
 .event-row>span:nth-child(2){flex:1}
 .event-dot{width:7px;height:7px;border-radius:50%;background:#d795b4}
 @media(max-width:350px){.calendar-weekdays,.calendar-grid{gap:2px}.calendar-day{border-radius:9px;font-size:10px}.event-form{flex-wrap:wrap}.event-form .add-btn{height:40px}}
+
+
+/* Self-care journal */
+.selfcare-form{display:grid;gap:13px}
+.mood-panel,.care-panel,.care-note-panel{padding:17px 15px}
+.selfcare-date{font-size:10px;color:#b49aaa}
+.mood-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:16px}
+.mood-option{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:10px 3px;border:1px solid #f1e5ec;border-radius:15px;background:#fffafd;cursor:pointer;transition:.2s}
+.mood-option input{position:absolute;opacity:0;pointer-events:none}
+.mood-symbol{width:35px;height:35px;display:grid;place-items:center;border-radius:50%;background:#f8eaf1;color:#b97d9c;font-size:19px}
+.mood-option small{font-size:9px;color:#856d7d;text-align:center;white-space:nowrap}
+.mood-option:has(input:checked){border-color:#d99ab8;background:#fff1f7;box-shadow:0 5px 15px #d99ab822}
+.mood-option:has(input:checked) .mood-symbol{background:linear-gradient(145deg,#e9b5ce,#c6a4d8);color:white}
+.care-options{display:grid;gap:8px;margin-top:13px}
+.care-option{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #f3e8ee;border-radius:13px;color:#765f70;font-size:11px;background:#fff}
+.care-option input{position:absolute;opacity:0}
+.care-check{width:20px;height:20px;display:grid;place-items:center;border:1px solid #e8d8e2;border-radius:7px;color:transparent;font-size:12px;flex:none}
+.care-option:has(input:checked){background:#fff5f9;border-color:#e8c1d4}
+.care-option:has(input:checked) .care-check{background:#d99ab8;border-color:#d99ab8;color:white}
+.care-note-panel label{display:block;color:#765f70;font-size:12px;margin-bottom:10px}
+.care-note-panel textarea{width:100%;min-height:92px;resize:vertical;border:1px solid #f0e2e9;border-radius:14px;padding:12px;background:#fffafd;color:#665365;font:inherit;font-size:11px;outline:0}
+.care-note-panel textarea:focus{border-color:#d99ab8;box-shadow:0 0 0 3px #f7e5ee}
+.care-note-panel .add-btn{width:100%;margin-top:11px}
+.selfcare-history{margin-top:23px}
+.selfcare-history-list{display:grid;gap:9px}
+.selfcare-history-card{position:relative;padding:14px 42px 13px 13px;border:1px solid #f1e6ed;border-radius:16px;background:#fff;box-shadow:0 5px 18px #9a66800a}
+.history-date{font-size:12px;color:#765f70;font-weight:600}
+.history-date small{display:block;margin-top:4px;color:#b28da4;font-size:10px;font-weight:400}
+.history-progress{margin-top:11px;color:#a38b9c;font-size:10px}
+.history-progress>div{height:5px;margin-top:6px;border-radius:10px;background:#f4eaf0;overflow:hidden}
+.history-progress i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#d99ab8,#c5a5d9)}
+.selfcare-history-card>.remove-btn{position:absolute;right:11px;top:12px}
+.selfcare-history-card p{margin:10px 0 0;color:#8a7484;font-size:11px;line-height:1.9;white-space:pre-wrap}
+@media(max-width:360px){.mood-options{gap:4px}.mood-option{padding:8px 1px}.mood-option small{font-size:8px}.mood-symbol{width:31px;height:31px}}
