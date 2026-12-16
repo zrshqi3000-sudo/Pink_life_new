@@ -1,0 +1,64 @@
+name: Pink Life release APK (unsigned)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  release-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Apply Pink Life launcher icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/ic_pinklife_foreground.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="512dp"
+              android:height="512dp"
+              android:viewportWidth="512"
+              android:viewportHeight="512">
+              <path android:fillColor="#F9D8E9" android:pathData="M0,0h512v512h-512z"/>
+              <path android:fillColor="#FFFFFF" android:fillAlpha="0.96" android:pathData="M142,395 L181,94 H311 C405,94 461,145 461,225 C461,304 404,357 312,357 H235 L222,461 H142 Z M255,205 H317 C347,205 364,192 364,168 C364,145 347,132 317,132 H265 Z"/>
+              <path android:fillColor="#F39AC5" android:fillAlpha="0.86" android:pathData="M201,395 L233,215 H315 C380,215 420,250 420,306 C420,361 379,398 315,398 H264 L255,466 H178 Z"/>
+              <path android:fillColor="#F39AC5" android:pathData="M177,154 C158,130 119,144 119,174 C119,199 150,221 177,244 C204,221 235,199 235,174 C235,144 196,130 177,154 Z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M365,347 C350,328 320,339 320,363 C320,383 344,400 365,418 C386,400 410,383 410,363 C410,339 380,328 365,347 Z"/>
+          </vector>
+          EOF
+          sed -i 's|android:icon="@mipmap/ic_launcher"|android:icon="@drawable/ic_pinklife_foreground"|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|android:roundIcon="@mipmap/ic_launcher_round"|android:roundIcon="@drawable/ic_pinklife_foreground"|' android/app/src/main/AndroidManifest.xml
+
+      - name: Build release APK (unsigned)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload unsigned release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pink-life-release-unsigned
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
