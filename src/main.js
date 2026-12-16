@@ -1,0 +1,95 @@
+import './style.css';
+
+const KEY = 'pink-life-v1';
+const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], theme: 'pink' };
+let state;
+try { state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
+catch { state = { ...defaults }; }
+const app = document.querySelector('#app');
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast('فضای ذخیره‌سازی دستگاه کافی نیست.'); } };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id = () => crypto.randomUUID?.() || String(Date.now() + Math.random());
+const date = () => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday:'long', day:'numeric', month:'long' }).format(new Date());
+const greet = () => new Date().getHours() < 11 ? 'صبح بخیر' : new Date().getHours() < 17 ? 'ظهر بخیر' : 'عصر بخیر';
+function toast(msg) {
+  let el = document.querySelector('.toast');
+  if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.append(el); }
+  el.textContent = msg; el.classList.add('visible');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('visible'), 2300);
+}
+const nav = [['home','خانه','⌂'],['tasks','کارها','✓'],['habits','عادت‌ها','✳'],['goals','آرزوها','◇'],['journal','دفتر من','▤'],['more','بیشتر','•••']];
+const title = {home:'خانه‌ی من',tasks:'کارهای من',habits:'عادت‌های من',goals:'آرزوها و هدف‌ها',journal:'دفتر روزانه',more:'همه‌ی بخش‌ها',settings:'تنظیمات'};
+function heading(k, sub) { return '<div class="page-heading"><span class="eyebrow">'+date()+'</span><h1>'+title[k]+'</h1><p>'+sub+'</p></div>'; }
+function empty(msg) { return '<div class="empty"><span class="empty-flower">✳</span><p>'+msg+'</p></div>'; }
+function home() {
+ const pending = state.tasks.filter(x=>!x.done).length, done = state.tasks.length-pending;
+ const pct = state.tasks.length ? Math.round(done/state.tasks.length*100) : 0;
+ const birthday = state.birthday && new Date(state.birthday+'T00:00:00').toDateString()===new Date().toDateString();
+ return `
+ <section class="hero">
+   <div class="hero-glow glow-a"></div><div class="hero-glow glow-b"></div><div class="hero-orbit"></div>
+   <div class="hero-top"><span class="hero-date">${date()}</span><button class="round-btn" data-go="settings" aria-label="تنظیمات">⚙</button></div>
+   <div class="hero-copy"><span class="hero-kicker">A LITTLE SPACE FOR YOU</span><h1>${greet()}${state.name ? '، '+esc(state.name) : ''}</h1><p>امروز، فرصت تازه‌ای برای شکوفا شدنه.</p></div>
+   <div class="hero-bottom"><span>روزت رو با یک قدم کوچک شروع کن</span><button class="hero-add" data-go="tasks">＋</button></div>
+ </section>
+ ${birthday?'<div class="birthday">تولدت مبارک! امیدوارم سال تازه‌ی زندگی‌ات پر از اتفاق‌های روشن باشد. 🎂</div>':''}
+ <div class="section-title"><div><span class="eyebrow">YOUR DAY</span><h2>نمای امروز</h2></div><span class="tiny-date">امروز</span></div>
+ <div class="overview-grid">
+  <article class="overview-card progress-card"><div class="progress-ring" style="--progress:'+pct*3.6+'deg"><div><strong>'+pct+'٪</strong><small>پیشرفت امروز</small></div></div><span class="card-foot">'+done+' کار انجام‌شده</span></article>
+  <article class="overview-card"><span class="mini-icon pink-icon">✓</span><strong class="metric">'+pending+'</strong><span class="metric-label">کار باقی‌مانده</span><span class="card-foot">قدم بعدی منتظر توست</span></article>
+  <article class="overview-card"><span class="mini-icon lilac-icon">✳</span><strong class="metric">'+state.habits.length+'</strong><span class="metric-label">عادت فعال</span><span class="card-foot">هر روز کمی بهتر</span></article>
+ </div>
+ <section class="content-panel">
+  <div class="panel-heading"><div><span class="eyebrow">TO DO</span><h2>کارهای امروز</h2></div><button class="link-btn" data-go="tasks">همه‌ی کارها ←</button></div>
+  ${state.tasks.length ? '<div class="task-list">'+state.tasks.slice(0,4).map(t=>'<label class="task-row"><input type="checkbox" data-task="'+t.id+'" '+(t.done?'checked':'')+'><span class="task-check"></span><span class="task-name '+(t.done?'is-done':'')+'">'+esc(t.title)+'</span></label>').join('')+'</div>' : empty('هنوز کاری ثبت نکردی. یک قدم کوچک اضافه کن.')}
+ </section>
+ <section class="quote-panel"><span class="quote-mark">“</span><p>قرار نیست همه‌چیز را امروز کامل کنی؛ فقط کافی‌ست از خودت جا نمانی.</p><span class="quote-line"></span></section>`;
+}
+function listPage(k) {
+ const data = state[k], labels={tasks:'کار جدیدی که می‌خواهی انجام بدهی',habits:'عادتی که می‌خواهی بسازی',goals:'چیزی که دوست داری به آن برسی'};
+ const placeholder={tasks:'مثلاً: ۲۰ دقیقه مطالعه',habits:'مثلاً: نوشیدن آب',goals:'مثلاً: یادگیری یک مهارت تازه'};
+ const form='<form class="add-form" data-form="'+k+'"><input name="value" maxlength="120" required placeholder="'+placeholder[k]+'"><button class="add-btn">افزودن <span>＋</span></button></form>';
+ const rows=data.map(x=>'<div class="data-row">'+(k==='tasks'?'<label class="task-row"><input type="checkbox" data-task="'+x.id+'" '+(x.done?'checked':'')+'><span class="task-check"></span><span class="task-name '+(x.done?'is-done':'')+'">'+esc(x.title)+'</span></label>':'<span class="row-flower">✳</span><span class="task-name">'+esc(x.title)+'</span>')+'<button class="remove-btn" data-remove="'+k+'" data-id="'+x.id+'" aria-label="حذف">×</button></div>').join('');
+ const subtitles={tasks:'کارهایت را از ذهن بیرون بیاور و مرتب کن.',habits:'تغییرهای بزرگ از تکرارهای کوچک ساخته می‌شوند.',goals:'آرزوهایت را بنویس تا مسیرشان پیدا شود.'};
+ return heading(k,subtitles[k])+form+(rows?'<div class="content-panel data-list">'+rows+'</div>':empty(labels[k]+' را اینجا ثبت کن.'));
+}
+function journal() {
+ return heading('journal','چند خط برای خودت، بدون قضاوت و عجله.')+
+ '<form class="journal-form" data-form="notes"><textarea name="value" maxlength="3000" required placeholder="امروز چه چیزی در ذهنت می‌گذرد؟"></textarea><button class="add-btn">ثبت در دفتر <span>＋</span></button></form>'+
+ (state.notes.length?'<div class="notes">'+[...state.notes].reverse().map(n=>'<article class="note-card"><small>'+esc(n.date)+'</small><p>'+esc(n.body)+'</p><button class="remove-btn" data-remove="notes" data-id="'+n.id+'">×</button></article>').join('')+'</div>':empty('صفحه‌ی اول دفترت هنوز سفید است.'));
+}
+function more() {
+ const items=[['calendar','تقویم و روزهای خاص','▦'],['selfcare','مراقبت از خود','♡'],['routines','روتین‌های روزانه','◷'],['finance','مدیریت مالی','◈'],['vision','تابلوی آرزوها','✧'],['settings','تنظیمات و پشتیبان‌گیری','⚙']];
+ return heading('more','هر چیزی که برای زندگی روزمره‌ات نیاز داری.')+'<div class="more-grid">'+items.map(x=>'<button class="more-tile" data-go="'+x[0]+'"><span>'+x[2]+'</span><strong>'+x[1]+'</strong><b>←</b></button>').join('')+'</div>';
+}
+function settings() {
+ return heading('settings','فضای شخصی‌ات را تنظیم کن.')+
+ '<section class="content-panel settings-panel"><label>نام تو<input id="name" maxlength="40" value="'+esc(state.name)+'" placeholder="اسمت را بنویس"></label><label>تاریخ تولد<input id="birthday" type="date" value="'+esc(state.birthday)+'"></label><button class="add-btn" data-save-profile>ذخیره‌ی اطلاعات</button></section>'+
+ '<section class="content-panel"><div class="panel-heading"><h2>پشتیبان اطلاعات</h2></div><p class="muted">اطلاعاتت را در یک فایل نگه دار و هر زمان خواستی برگردان.</p><div class="button-pair"><button class="soft-btn" data-export>دریافت پشتیبان</button><button class="soft-btn" data-import>بازیابی پشتیبان</button></div><input hidden type="file" id="backup" accept=".json,application/json"></section>';
+}
+function render() {
+ const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
+ app.innerHTML='<div class="app-shell" data-theme="'+esc(state.theme)+'"><header class="topbar"><div class="brand"><span class="brand-symbol">p.</span><span><b>pink life</b><small>زندگی به سبک تو</small></span></div><button class="avatar-btn" data-go="settings">'+(state.name?esc(state.name[0]):'♡')+'</button></header><main class="main-content">'+page+'</main><nav class="bottom-nav">'+nav.map(n=>'<button class="nav-button '+(state.active===n[0]?'active':'')+'" data-nav="'+n[0]+'"><span>'+n[2]+'</span><small>'+n[1]+'</small></button>').join('')+'</nav></div>';
+}
+app.addEventListener('click',e=>{
+ const go=e.target.closest('[data-go],[data-nav]');
+ if(go){state.active=go.dataset.go||go.dataset.nav;save();render();return;}
+ const remove=e.target.closest('[data-remove]');
+ if(remove){state[remove.dataset.remove]=state[remove.dataset.remove].filter(x=>x.id!==remove.dataset.id);save();render();return;}
+ if(e.target.closest('[data-save-profile]')){state.name=document.querySelector('#name').value.trim();state.birthday=document.querySelector('#birthday').value;save();render();toast('اطلاعات ذخیره شد.');}
+ if(e.target.closest('[data-export]')){const blob=new Blob([JSON.stringify({app:'Pink Life',data:state},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pink-life-backup.json';a.click();URL.revokeObjectURL(a.href);}
+ if(e.target.closest('[data-import]'))document.querySelector('#backup').click();
+});
+app.addEventListener('submit',e=>{
+ const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
+ const value=new FormData(f).get('value')?.toString().trim();if(!value)return;
+ const key=f.dataset.form;
+ if(key==='notes')state.notes.push({id:id(),body:value,date:date()});
+ else state[key].push({id:id(),title:value,done:false});
+ save();render();toast('با موفقیت ذخیره شد.');
+});
+app.addEventListener('change',e=>{
+ if(e.target.matches('[data-task]')){const t=state.tasks.find(x=>x.id===e.target.dataset.task);if(t)t.done=e.target.checked;save();render();}
+ if(e.target.id==='backup'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result).data;if(!d||!Array.isArray(d.tasks))throw Error();state={...defaults,...d};save();render();toast('پشتیبان بازیابی شد.');}catch{toast('فایل پشتیبان معتبر نیست.');}};r.readAsText(e.target.files[0]);}
+});
+render();
