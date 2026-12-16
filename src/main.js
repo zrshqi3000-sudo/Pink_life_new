@@ -3,7 +3,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 
 const KEY = 'pink-life-v1';
-const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], selfcare: [], routines: [], finance: [], vision: [], letters: [], reminders: { enabled:false, time:'09:00', habits:true, tasks:true, routines:true, birthday:true }, theme: 'pink' };
+const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], selfcare: [], routines: [], finance: [], vision: [], letters: [], reminders: { enabled:false, time:'09:00', habits:true, tasks:true, routines:true, birthday:true, dailyQuote:true, unfinishedTasks:true }, theme: 'pink' };
 let state;
 try { state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
 catch { state = { ...defaults }; }
@@ -15,6 +15,16 @@ const date = () => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday:'long
 const monthFmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian',{month:'long',year:'numeric'});
 const partsFmt = new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'});
 const weekdayFmt = new Intl.DateTimeFormat('fa-IR',{weekday:'long'});
+const quoteSeeds = [
+'قرار نیست هر روز عالی باشی؛ کافی‌ست با خودت صادق بمانی.','قدم‌های کوچک هم تو را از جایی که هستی جلوتر می‌برند.','استراحت بخشی از مسیر است، نه وقفه‌ای در ارزشمند بودنت.','لازم نیست همه‌چیز را همین امروز حل کنی.','به خودت فرصت بده تا در زمان خودت رشد کنی.','شروع دوباره نشانه‌ی شکست نیست؛ نشانه‌ی امید است.','تو حق داری آرامش را انتخاب کنی.','هر بار که ادامه می‌دهی، داری به خودت اعتماد می‌کنی.','مقایسه را کنار بگذار؛ مسیر تو متعلق به خودت است.','امروز می‌توانی فقط یک کار کوچک را به پایان برسانی.','اشتباه‌ها پایان راه نیستند؛ بخشی از یادگرفتن‌اند.','با خودت همان‌قدر مهربان باش که با عزیزانت هستی.','گاهی بهترین تصمیم، کمی مکث کردن است.','پیشرفت همیشه پرسر‌وصدا نیست؛ گاهی آرام و بی‌خبر اتفاق می‌افتد.','تو مجبور نیستی برای همه قابل‌فهم باشی.','هر روز فرصتی برای انتخابی تازه است.','به چیزهایی که از پسشان برآمدی هم نگاه کن.','قرار نیست همه‌ی بار دنیا روی دوش تو باشد.','مرز گذاشتن، راهی برای مراقبت از خودت است.','امروز را با یک نفس عمیق و یک تصمیم ساده شروع کن.','حتی آهسته رفتن هم بهتر از رها کردن خودت است.','به احساساتت گوش بده، اما اجازه نده هر لحظه فرمان بدهند.','تو می‌توانی هم خسته باشی و هم امیدوار.','برای خواسته‌هایت جا باز کن، حتی اگر قدم اول کوچک باشد.','لازم نیست کامل باشی تا دوست‌داشتنی و ارزشمند باشی.','هر نه گفتن به چیزی، می‌تواند یک بله به خودت باشد.','به خودت بابت تلاش‌هایی که کسی ندیده افتخار کن.','امروز قرار نیست دیروز را جبران کنی؛ فقط امروز را زندگی کن.','گاهی نظم یعنی انتخاب یک اولویت و کنار گذاشتن بقیه.','از مسیرت مراقبت کن، نه فقط از نتیجه‌اش.','تو اجازه داری نظرت را عوض کنی و راه تازه‌ای بسازی.','یک روز سخت، تعریف تمام زندگی تو نیست.','به جای سرزنش، از خودت بپرس چه چیزی کمکت می‌کند.','خوشحالی‌های کوچک را از قلم نینداز.','هر چیزی که رشد می‌کند، به زمان نیاز دارد.','به خودت ثابت کن که می‌توانی روی قول‌های کوچک بمانی.','آرامش تو هم به اندازه‌ی کارهایت اهمیت دارد.','گاهی شجاعت یعنی کمک خواستن.','به جای عجله، قدم بعدی را روشن کن.','تو از نوشتن یک صفحه‌ی تازه نمی‌ترسی؛ تجربه‌اش را داری.','امروز می‌توانی کمی بیشتر به خودت اعتماد کنی.','همه‌ی روزها قرار نیست پربازده باشند.','از خودت انتظار انسانی داشته باش، نه بی‌نقص.','چیزهای خوب را به تعویق نینداز؛ برایشان جا باز کن.','با هر انتخاب آگاهانه، به زندگی دلخواهت نزدیک‌تر می‌شوی.','اگر برنامه به هم ریخت، می‌توانی دوباره تنظیمش کنی.','برای تغییرهای بزرگ، لازم نیست قدم‌های بزرگی برداری.','به جای شمردن کمبودها، توانایی‌هایت را هم ببین.','امروز یک فرصت تازه برای مراقبت از ذهن و بدنت است.','تو می‌توانی از تجربه‌های سخت، شناخت بیشتری از خودت بسازی.','موفقیت فقط رسیدن نیست؛ ادامه دادن با حال بهتر هم هست.','به خودت اجازه بده از چیزهای ساده لذت ببری.','هر بار که اولویتت را انتخاب می‌کنی، زمانت را پس می‌گیری.','لازم نیست همه‌ی جواب‌ها را داشته باشی تا حرکت کنی.','برای خودت زندگی‌ای بساز که در آن جا برای نفس کشیدن باشد.','امروز می‌توانی به جای عجله، حضور را تمرین کنی.','هیچ قدم صادقی برای بهتر شدن بی‌ارزش نیست.','به آنچه در کنترل توست توجه کن و باقی را رها کن.','تو می‌توانی مهربان باشی و هم‌زمان محکم بایستی.','یک عادت خوب با تکرارهای کوچک جان می‌گیرد.','به خودت فرصت تجربه کردن بده.','هر روز لازم نیست شروعی بزرگ داشته باشد.','از موفقیت دیگران الهام بگیر، نه معیار قضاوت خودت.','گاهی ساده‌تر کردن برنامه، هوشمندانه‌ترین پیشرفت است.','امروز هم می‌توانی یک انتخاب همسو با خواسته‌هایت داشته باشی.','به نیازهایت بی‌تفاوت نباش.','قرار نیست برای استراحت کردن اول فرسوده شوی.','وقتی مسیر سخت شد، دلیل شروع کردنت را به یاد بیاور.','تو می‌توانی آهسته، پیوسته و با آرامش پیش بروی.','هر روز فرصتی است تا کمی بیشتر خودت را بشناسی.','به خودت بابت دوباره تلاش کردن فرصت بده.','زندگی فقط فهرست کارهای انجام‌شده نیست؛ لحظه‌ها را هم ببین.','امروز را با توقع کمتر و توجه بیشتر تجربه کن.'
+];
+const quoteOpeners = ['', 'یادت باشد، ', 'برای امروز، ', 'آرام به خودت بگو: ', 'یک یادآوری کوچک: '];
+const dailyQuotes = quoteOpeners.flatMap(prefix=>quoteSeeds.map(line=>prefix+line));
+function dailyQuote(dateValue=iso(new Date())){
+ const d=new Date(dateValue+'T12:00:00'),start=new Date(d.getFullYear(),0,1);
+ const day=Math.floor((d-start)/86400000);
+ return dailyQuotes[((day%365)+365)%365];
+}
 const faDigits = n => new Intl.NumberFormat('fa-IR').format(n);
 const iso = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const jalaliParts = d => Object.fromEntries(partsFmt.formatToParts(d).filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));
@@ -132,7 +142,7 @@ function home() {
    <button class="shortcut-chip" data-go="journal"><span>▤</span> دفتر روزانه</button>
   </div>
  </section>
- <section class="quote-panel"><span class="quote-mark">“</span><p>قرار نیست همه‌چیز را امروز کامل کنی؛ فقط کافی‌ست از خودت جا نمانی.</p><span class="quote-line"></span></section>`;
+ <section class="quote-panel"><span class="quote-mark">“</span><p>'+esc(dailyQuote())+'</p><small class="quote-day-label">جمله‌ی امروز · '+esc(date())+'</small><span class="quote-line"></span></section>`;
 }
 function tasksPage(){
  const items=[...(state.tasks||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
@@ -265,7 +275,7 @@ function remindersPage(){
  const r={...defaults.reminders,...(state.reminders||{})};
  return heading('reminders','یادآوری‌های آرام و به‌موقع، برای چیزهایی که برایت مهم‌اند.')+
  '<section class="content-panel reminder-panel"><div class="reminder-master"><div><span class="eyebrow">GENTLE REMINDERS</span><h2>یادآوری‌های پینک لایف</h2><p>زمانی را انتخاب کن که دوست داری همراهت باشم.</p></div><label class="switch"><input type="checkbox" name="enabled" form="reminder-settings" '+(r.enabled?'checked':'')+'><span></span></label></div>'+
- '<form id="reminder-settings" class="reminder-form"><label>ساعت یادآوری روزانه<input type="time" name="time" value="'+esc(r.time||'09:00')+'"></label><div class="reminder-options">'+[['tasks','کارهای روزانه'],['habits','پیگیری عادت‌ها'],['routines','روتین‌های شخصی'],['birthday','تبریک تولد']].map(([k,t])=>'<label class="reminder-option"><span>'+t+'</span><input type="checkbox" name="'+k+'" '+(r[k]?'checked':'')+'><i></i></label>').join('')+'</div><button class="add-btn" type="submit">ذخیره و فعال‌سازی یادآوری‌ها</button></form></section>'+
+ '<form id="reminder-settings" class="reminder-form"><label>ساعت یادآوری روزانه<input type="time" name="time" value="'+esc(r.time||'09:00')+'"></label><div class="reminder-options">'+[['tasks','کارهای روزانه'],['habits','پیگیری عادت‌ها'],['routines','روتین‌های شخصی'],['birthday','تبریک تولد'],['dailyQuote','جمله‌ی روزانه'],['unfinishedTasks','کارهای انجام‌نشده']].map(([k,t])=>'<label class="reminder-option"><span>'+t+'</span><input type="checkbox" name="'+k+'" '+(r[k]?'checked':'')+'><i></i></label>').join('')+'</div><button class="add-btn" type="submit">ذخیره و فعال‌سازی یادآوری‌ها</button></form></section>'+
  '<p class="reminder-note">برای نمایش اعلان‌ها در اندروید، اجازه‌ی اعلان‌ها باید از طرف خودت تأیید شود. می‌توانی هر زمان این گزینه‌ها را خاموش کنی.</p>';
 }
 async function applyReminders(){
@@ -275,7 +285,7 @@ async function applyReminders(){
   const permission=await LocalNotifications.checkPermissions();
   const granted=permission.display==='granted'?permission:await LocalNotifications.requestPermissions();
   if(granted.display!=='granted'){toast('اجازه‌ی اعلان‌ها داده نشد. از تنظیمات گوشی هم می‌توانی فعالش کنی.');return;}
-  await LocalNotifications.cancel({notifications:[{id:7101},{id:7102},{id:7103},{id:7104}]});
+  await LocalNotifications.cancel({notifications:[{id:7101},{id:7102},{id:7103},{id:7104},{id:7105},{id:7106}]});
   if(!r.enabled){toast('یادآوری‌ها خاموش شدند.');return;}
   const [hour,minute]=String(r.time||'09:00').split(':').map(Number);
   const notifications=[];
@@ -283,6 +293,8 @@ async function applyReminders(){
   if(r.tasks)daily(7101,'وقت کارهای کوچکت رسیده','یک قدم کوچک هم می‌تواند روزت را جلو ببرد. 🌷');
   if(r.habits)daily(7102,'به عادت‌هایت سر بزن','برای ساختن تداوم، همین امروز کافی است.');
   if(r.routines)daily(7103,'زمان روتین توست','چند دقیقه برای خودت کنار بگذار.');
+   if(r.dailyQuote)daily(7105,'جمله‌ی امروز پینک لایف',dailyQuote());
+   if(r.unfinishedTasks){const today=iso(new Date()),pending=(state.tasks||[]).filter(t=>!t.done&&(!t.date||t.date<=today));if(pending.length){const names=pending.slice(0,3).map(t=>t.title).join('، ');daily(7106,(state.name?state.name+'، ':'')+'چند کار هنوز منتظر توست',names+(pending.length>3?' و چند کار دیگر':'')+'؛ هر کدام را که توانستی انجام بده.');}}
   if(r.birthday&&state.birthday){
    const b=new Date(state.birthday+'T12:00:00'),now=new Date(),next=new Date(now.getFullYear(),b.getMonth(),b.getDate(),hour,minute);
    if(next<=now)next.setFullYear(next.getFullYear()+1);
@@ -358,7 +370,7 @@ function render() {
  const p=state.active, page = p==='home'?home():p==='timer'?timerPage():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():p==='finance'?financePage():p==='vision'?visionPage():p==='achievements'?achievementsPage():p==='reminders'?remindersPage():p==='themes'?themesPage():p==='letters'?lettersPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
  app.innerHTML='<div class="app-shell" data-theme="'+esc(state.theme)+'"><header class="topbar"><div class="brand"><img class="brand-logo" src="/pink-life-mark.svg" alt="" width="39" height="39"><span><b>pink life</b><small>زندگی به سبک تو</small></span></div><button class="avatar-btn" data-go="settings">'+(state.name?esc(state.name[0]):'♡')+'</button></header><main class="main-content"><div class="page-view">'+page+'</div></main><nav class="bottom-nav" aria-label="منوی اصلی">'+nav.map(n=>'<button type="button" class="nav-button '+(state.active===n[0]?'active':'')+'" data-nav="'+n[0]+'" aria-current="'+(state.active===n[0]?'page':'false')+'"><span class="nav-icon">'+n[2]+'</span><small>'+n[1]+'</small><i class="nav-indicator"></i></button>').join('')+'</nav></div>';
 }
-app.addEventListener('submit',async e=>{const f=e.target.closest('#reminder-settings');if(!f)return;e.preventDefault();const fd=new FormData(f);state.reminders={enabled:fd.get('enabled')==='on',time:fd.get('time')||'09:00',tasks:fd.get('tasks')==='on',habits:fd.get('habits')==='on',routines:fd.get('routines')==='on',birthday:fd.get('birthday')==='on'};save();await applyReminders();render();});
+app.addEventListener('submit',async e=>{const f=e.target.closest('#reminder-settings');if(!f)return;e.preventDefault();const fd=new FormData(f);state.reminders={enabled:fd.get('enabled')==='on',time:fd.get('time')||'09:00',tasks:fd.get('tasks')==='on',habits:fd.get('habits')==='on',routines:fd.get('routines')==='on',birthday:fd.get('birthday')==='on',dailyQuote:fd.get('dailyQuote')==='on',unfinishedTasks:fd.get('unfinishedTasks')==='on'};save();await applyReminders();render();});
 app.addEventListener('click',e=>{
  const historyMonthButton=e.target.closest('[data-habit-history]');
  if(historyMonthButton){habitMonthAnchor=historyMonthButton.dataset.habitHistory;render();return;}
@@ -415,7 +427,7 @@ app.addEventListener('submit',e=>{
  if(key==='events'){const eventDate=FormDataDate(f);if(!eventDate){toast('اول یک روز را انتخاب کن.');return;}state.events.push({id:id(),title:value,date:eventDate});}
  else if(key==='habits')state.habits.push({id:id(),title:value,doneDates:[]});
  else state[key].push({id:id(),title:value,done:false,date:FormDataDate(f)||iso(new Date()),priority:key==='tasks'?(new FormData(f).get('priority')||'normal'):'normal'});
- save();render();toast('با موفقیت ذخیره شد.');
+ save();render();if(key==='tasks'&&state.reminders?.enabled)applyReminders();toast('با موفقیت ذخیره شد.');
 });
 app.addEventListener('input',e=>{if(e.target.matches('[data-journal-search]')){journalQuery=e.target.value;const cursor=e.target.selectionStart;render();const field=app.querySelector('[data-journal-search]');field.focus();field.setSelectionRange(cursor,cursor);}});
 app.addEventListener('change',e=>{
@@ -432,7 +444,7 @@ app.addEventListener('change',e=>{
   return;
  }
  if(e.target.matches('[data-routine-toggle]')){const item=state.routines.find(x=>x.id===e.target.dataset.routineToggle);if(item){item.doneDates=item.doneDates||[];const today=iso(new Date());item.doneDates=e.target.checked?[...new Set([...item.doneDates,today])]:item.doneDates.filter(d=>d!==today);save();render();}return;}
- if(e.target.matches('[data-task]')){const t=state.tasks.find(x=>x.id===e.target.dataset.task);if(t)t.done=e.target.checked;save();render();}
+ if(e.target.matches('[data-task]')){const t=state.tasks.find(x=>x.id===e.target.dataset.task);if(t)t.done=e.target.checked;save();render();if(state.reminders?.enabled)applyReminders();}
  if(e.target.id==='backup'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result).data;if(!d||!Array.isArray(d.tasks))throw Error();state={...defaults,...d};save();render();toast('پشتیبان بازیابی شد.');}catch{toast('فایل پشتیبان معتبر نیست.');}};r.readAsText(e.target.files[0]);}
 });
 render();
