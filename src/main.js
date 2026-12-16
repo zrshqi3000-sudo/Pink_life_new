@@ -96,7 +96,7 @@ function toast(msg) {
   clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('visible'), 2300);
 }
 const nav = [['home','خانه','⌂'],['tasks','کارها','✓'],['habits','عادت‌ها','✳'],['goals','آرزوها','◇'],['journal','دفتر من','▤'],['more','بیشتر','▦']];
-const title = {home:'خانه‌ی من',tasks:'کارهای من',habits:'عادت‌های من',goals:'آرزوها و هدف‌ها',journal:'دفتر روزانه',more:'همه‌ی بخش‌ها',settings:'تنظیمات',calendar:'تقویم و روزهای خاص',selfcare:'مراقبت از خود',routines:'روتین‌های روزانه',finance:'مدیریت مالی',vision:'تابلوی آرزوها'};
+const title = {home:'خانه‌ی من',tasks:'کارهای من',habits:'عادت‌های من',goals:'آرزوها و هدف‌ها',journal:'دفتر روزانه',more:'همه‌ی بخش‌ها',settings:'تنظیمات',calendar:'تقویم و روزهای خاص',selfcare:'مراقبت از خود',routines:'روتین‌های روزانه',finance:'مدیریت مالی',vision:'تابلوی آرزوها',achievements:'دستاوردها و چالش‌ها'};
 function heading(k, sub) { return '<div class="page-heading"><span class="eyebrow">'+date()+'</span><h1>'+title[k]+'</h1><p>'+sub+'</p></div>'; }
 function empty(msg) { return '<div class="empty"><span class="empty-flower">✳</span><p>'+msg+'</p></div>'; }
 function home() {
@@ -174,8 +174,46 @@ function visionPage(){
  '<section class="vision-board"><div class="section-title"><div><span class="eyebrow">YOUR VISION</span><h2>چیزهایی که به سویشان می‌روی</h2></div><span class="tiny-date">'+faDigits(items.length)+' آرزو</span></div>'+(cards?'<div class="vision-grid">'+cards+'</div>':empty('اولین آرزویت را ثبت کن و به آن یک جای مشخص بده.'))+'</section>';
 }
 
+
+function achievementsPage(){
+ const routines=state.routines||[],notes=state.notes||[],selfcare=state.selfcare||[];
+ const doneTasks=(state.tasks||[]).filter(x=>x.done).length;
+ const routineDates=[...new Set(routines.flatMap(x=>x.doneDates||[]))].sort();
+ const routineChecks=routines.reduce((n,x)=>n+(x.doneDates||[]).length,0);
+ const goals=(state.goals||[]).length,habits=(state.habits||[]).length;
+ const badges=[
+  ['first-task','اولین قدم','اولین کاری که ثبت کردی را انجام بده.',doneTasks>=1,'✓'],
+  ['five-tasks','پنج قدم کوچک','۵ کار را به پایان برسان.',doneTasks>=5,'✦'],
+  ['goal-setter','رویاپرداز','اولین هدف را ثبت کن.',goals>=1,'◇'],
+  ['habit-builder','سازنده‌ی عادت','۳ عادت برای خودت بساز.',habits>=3,'✳'],
+  ['journal-writer','اهل نوشتن','اولین یادداشتت را ثبت کن.',notes.length>=1,'▤'],
+  ['self-care','مراقب خودت','۳ روز گزارش مراقبت ثبت کن.',selfcare.length>=3,'♡'],
+  ['steady-rhythm','ریتم پیوسته','۱۰ بار یکی از روتین‌هایت را انجام بده.',routineChecks>=10,'◷'],
+  ['vision-maker','تصویرگر آینده','اولین آرزو را به تابلویت اضافه کن.',(state.vision||[]).length>=1,'✧']
+ ];
+ const unlocked=badges.filter(x=>x[3]).length;
+ const today=new Date();today.setHours(12,0,0,0);
+ const day=today.getDay(),weekStart=new Date(today);weekStart.setDate(today.getDate()-((day+6)%7));
+ const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(weekStart);d.setDate(weekStart.getDate()+i);return iso(d);});
+ const inWeek=d=>weekDates.includes(d);
+ const routineWeek=new Set(routines.flatMap(x=>(x.doneDates||[]).filter(inWeek))).size;
+ const careWeek=new Set(selfcare.map(x=>x.date).filter(inWeek)).size;
+ const journalWeek=notes.filter(x=>!x.archived&&inWeek(x.date)).length;
+ const challenges=[
+  ['ریتم این هفته','در ۴ روز مختلف، یک روتین را انجام بده.',routineWeek,4,'روز'],
+  ['مهربانی با خودت','در ۳ روز این هفته مراقبت از خودت را ثبت کن.',careWeek,3,'روز'],
+  ['چند خط برای خودت','این هفته ۲ یادداشت در دفترت بنویس.',journalWeek,2,'یادداشت']
+ ];
+ const challengeCards=challenges.map((x,i)=>{const pct=Math.min(100,Math.round(x[2]/x[3]*100));return '<article class="challenge-card"><div class="challenge-top"><span class="challenge-number">۰'+(i+1)+'</span><span class="challenge-state '+(pct>=100?'complete':'')+'">'+(pct>=100?'تکمیل شد':'در حال انجام')+'</span></div><h3>'+x[0]+'</h3><p>'+x[1]+'</p><div class="challenge-progress"><i style="width:'+pct+'%"></i></div><small>'+faDigits(x[2])+' از '+faDigits(x[3])+' '+x[4]+'</small></article>';}).join('');
+ const badgeCards=badges.map(x=>'<article class="achievement-badge '+(x[3]?'earned':'locked')+'"><span class="badge-symbol">'+x[4]+'</span><strong>'+x[1]+'</strong><small>'+(x[3]?'به دست آمده':x[2])+'</small></article>').join('');
+ return heading('achievements','پیشرفت‌های کوچک تو ارزش دیده‌شدن دارند.')+
+ '<section class="achievement-summary"><span class="eyebrow">YOUR PROGRESS</span><strong>'+faDigits(unlocked)+' <small>از '+faDigits(badges.length)+' نشان</small></strong><div class="achievement-track"><i style="width:'+(unlocked/badges.length*100)+'%"></i></div><p>هر نشان، یادگاری یک قدم واقعی است.</p></section>'+
+ '<section class="achievement-section"><div class="section-title"><div><span class="eyebrow">WEEKLY QUESTS</span><h2>چالش‌های این هفته</h2></div></div><div class="challenge-grid">'+challengeCards+'</div></section>'+
+ '<section class="achievement-section"><div class="section-title"><div><span class="eyebrow">MILESTONES</span><h2>نشان‌های تو</h2></div><span class="tiny-date">'+faDigits(unlocked)+' بازشده</span></div><div class="achievement-grid">'+badgeCards+'</div></section>';
+}
+
 function more() {
- const items=[['calendar','تقویم و روزهای خاص','▦'],['selfcare','مراقبت از خود','♡'],['routines','روتین‌های روزانه','◷'],['finance','مدیریت مالی','◈'],['vision','تابلوی آرزوها','✧'],['settings','تنظیمات و پشتیبان‌گیری','⚙']];
+ const items=[['calendar','تقویم و روزهای خاص','▦'],['selfcare','مراقبت از خود','♡'],['routines','روتین‌های روزانه','◷'],['finance','مدیریت مالی','◈'],['vision','تابلوی آرزوها','✧'],['achievements','دستاوردها و چالش‌ها','🏅'],['settings','تنظیمات و پشتیبان‌گیری','⚙']];
  return heading('more','هر چیزی که برای زندگی روزمره‌ات نیاز داری.')+'<div class="more-grid">'+items.map(x=>'<button class="more-tile" data-go="'+x[0]+'"><span>'+x[2]+'</span><strong>'+x[1]+'</strong><b>←</b></button>').join('')+'</div>';
 }
 function settings() {
@@ -185,7 +223,7 @@ function settings() {
 }
 const FormDataDate = f => new FormData(f).get('date')?.toString() || '';
 function render() {
- const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():p==='finance'?financePage():p==='vision'?visionPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
+ const p=state.active, page = p==='home'?home():['tasks','habits','goals'].includes(p)?listPage(p):p==='journal'?journal():p==='more'?more():p==='settings'?settings():p==='calendar'?calendarPage():p==='selfcare'?selfcarePage():p==='routines'?routinesPage():p==='finance'?financePage():p==='vision'?visionPage():p==='achievements'?achievementsPage():heading(p,p==='vision'?'ایده‌ها و تصویرهای آینده‌ات را جمع کن.':'این بخش در مرحله‌ی بعدی طراحی می‌شود.')+'<div class="coming-soon">این بخش را با همان دقت و کیفیت در مرحله‌ی بعد می‌سازیم.</div>';
  app.innerHTML='<div class="app-shell" data-theme="'+esc(state.theme)+'"><header class="topbar"><div class="brand"><img class="brand-logo" src="/pink-life-mark.svg" alt="" width="39" height="39"><span><b>pink life</b><small>زندگی به سبک تو</small></span></div><button class="avatar-btn" data-go="settings">'+(state.name?esc(state.name[0]):'♡')+'</button></header><main class="main-content"><div class="page-view">'+page+'</div></main><nav class="bottom-nav" aria-label="منوی اصلی">'+nav.map(n=>'<button type="button" class="nav-button '+(state.active===n[0]?'active':'')+'" data-nav="'+n[0]+'" aria-current="'+(state.active===n[0]?'page':'false')+'"><span class="nav-icon">'+n[2]+'</span><small>'+n[1]+'</small><i class="nav-indicator"></i></button>').join('')+'</nav></div>';
 }
 app.addEventListener('click',e=>{
