@@ -79,7 +79,7 @@ function selfcarePage(){
  const careOptions=careItems.map((x,i)=>'<label class="care-option"><input type="checkbox" name="care" value="'+i+'" '+(selected.has(i)?'checked':'')+'><span class="care-check">✓</span><span>'+x+'</span></label>').join('');
  const history=[...(state.selfcare||[])].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,14);
  return heading('selfcare','حال خودت را ثبت کن؛ مراقبت‌های کوچک هم مهم‌اند.')+
- '<form class="selfcare-form" data-form="selfcare">'+
+ '<form class="selfcare-form" data-form="selfcare">'+pickerMarkup('date',todayLog?.date||today)+'+
  '<section class="content-panel mood-panel"><div class="panel-heading"><div><span class="eyebrow">HOW ARE YOU?</span><h2>امروز چه حسی داری؟</h2></div><span class="selfcare-date">'+esc(date())+'</span></div><div class="mood-options">'+moodOptions+'</div></section>'+
  '<section class="content-panel care-panel"><div class="panel-heading"><div><span class="eyebrow">GENTLE CARE</span><h2>امروز از خودت مراقبت کردی؟</h2></div></div><div class="care-options">'+careOptions+'</div></section>'+
  '<section class="content-panel care-note-panel"><label for="care-note">چیزی هست که بخواهی درباره‌ی امروزت بنویسی؟</label><textarea id="care-note" name="note" maxlength="700" placeholder="بدون قضاوت، حال و هوایت را بنویس...">'+esc(todayLog?.note||'')+'</textarea><button class="add-btn" type="submit">ذخیره‌ی حال امروز <span>♡</span></button></section></form>'+
@@ -142,7 +142,7 @@ function listPage(k) {
 function journal() {
  return heading('journal','چند خط برای خودت، بدون قضاوت و عجله.')+
  '<form class="journal-form" data-form="notes"><textarea name="value" maxlength="3000" required placeholder="امروز چه چیزی در ذهنت می‌گذرد؟"></textarea>'+pickerMarkup('date',iso(new Date()))+'<button class="add-btn">ثبت در دفتر <span>＋</span></button></form>'+
- (state.notes.length?'<div class="notes">'+[...state.notes].reverse().map(n=>'<article class="note-card"><small>'+esc(n.date)+'</small><p>'+esc(n.body)+'</p><button class="remove-btn" data-remove="notes" data-id="'+n.id+'">×</button></article>').join('')+'</div>':empty('صفحه‌ی اول دفترت هنوز سفید است.'));
+ (state.notes.length?'<div class="notes">'+[...state.notes].reverse().map(n=>'<article class="note-card"><small>'+esc(n.date?.includes('-')?jalaliDateLabel(n.date):n.date)+'</small><p>'+esc(n.body)+'</p><button class="remove-btn" data-remove="notes" data-id="'+n.id+'">×</button></article>').join('')+'</div>':empty('صفحه‌ی اول دفترت هنوز سفید است.'));
 }
 function more() {
  const items=[['calendar','تقویم و روزهای خاص','▦'],['selfcare','مراقبت از خود','♡'],['routines','روتین‌های روزانه','◷'],['finance','مدیریت مالی','◈'],['vision','تابلوی آرزوها','✧'],['settings','تنظیمات و پشتیبان‌گیری','⚙']];
@@ -182,7 +182,7 @@ app.addEventListener('submit',e=>{
  const value=new FormData(f).get('value')?.toString().trim();if(!value)return;
  const key=f.dataset.form;
  if(key==='routines'){const fd=new FormData(f);state.routines.push({id:id(),title:value,period:fd.get('period')||'morning',date:fd.get('date')||'',doneDates:[]});save();render();toast('به روتینت اضافه شد.');return;}
- if(key==='selfcare'){const fd=new FormData(f),today=iso(new Date()),entry={id:(state.selfcare.find(x=>x.date===today)?.id||id()),date:today,mood:fd.get('mood'),care:fd.getAll('care').map(Number),note:String(fd.get('note')||'').trim()};const index=state.selfcare.findIndex(x=>x.date===today);if(index>=0)state.selfcare[index]=entry;else state.selfcare.push(entry);save();render();toast('گزارش مراقبت امروز ذخیره شد.');return;}
+ if(key==='selfcare'){const fd=new FormData(f),entryDate=fd.get('date')||iso(new Date()),entry={id:(state.selfcare.find(x=>x.date===entryDate)?.id||id()),date:entryDate,mood:fd.get('mood'),care:fd.getAll('care').map(Number),note:String(fd.get('note')||'').trim()};const index=state.selfcare.findIndex(x=>x.date===entryDate);if(index>=0)state.selfcare[index]=entry;else state.selfcare.push(entry);save();render();toast('گزارش مراقبت امروز ذخیره شد.');return;}
  if(key==='notes')state.notes.push({id:id(),body:value,date:FormDataDate(f)||iso(new Date())});
  else if(key==='events'){const eventDate=FormDataDate(f);if(!eventDate){toast('اول یک روز را انتخاب کن.');return;}state.events.push({id:id(),title:value,date:eventDate});}
  else state[key].push({id:id(),title:value,done:false,date:FormDataDate(f)});
