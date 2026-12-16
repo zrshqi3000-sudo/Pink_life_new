@@ -121,6 +121,7 @@ app.addEventListener('submit',e=>{
  const value=new FormData(f).get('value')?.toString().trim();if(!value)return;
  const key=f.dataset.form;
  if(key==='notes')state.notes.push({id:id(),body:value,date:date()});
+ else if(key==='events'){const eventDate=new FormData(f).get('date');if(!eventDate){toast('اول یک روز را انتخاب کن.');return;}state.events.push({id:id(),title:value,date:eventDate});}
  else state[key].push({id:id(),title:value,done:false});
  save();render();toast('با موفقیت ذخیره شد.');
 });
