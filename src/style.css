@@ -383,3 +383,33 @@ body{
 .journal-entry>p{margin:10px 0;color:#786477;font-size:11px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
 .journal-entry-actions{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #f5edf1;padding-top:8px}
 @media(max-width:350px){.journal-form-row{grid-template-columns:1fr}.journal-tools{grid-template-columns:1fr}.journal-photo-pick small{display:none}}
+
+
+/* Achievements and weekly quests */
+.achievement-summary{padding:21px;border-radius:22px;background:linear-gradient(130deg,#a95f89,#d98fb3 58%,#edb6ce);color:#fff;box-shadow:0 14px 32px rgba(180,105,149,.17);margin:14px 0 22px}
+.achievement-summary>.eyebrow{color:#fff;opacity:.76;font-size:9px}
+.achievement-summary>strong{display:block;font-size:30px;margin:9px 0}
+.achievement-summary>strong small{font-size:11px;font-weight:400;opacity:.8}
+.achievement-summary>p{font-size:10px;opacity:.84;margin:11px 0 0}
+.achievement-track,.challenge-progress{height:6px;border-radius:10px;background:rgba(255,255,255,.25);overflow:hidden}
+.achievement-track i,.challenge-progress i{display:block;height:100%;border-radius:10px;background:#fff;transition:width .5s ease}
+.achievement-section{margin:20px 0}
+.challenge-grid{display:grid;gap:10px}
+.challenge-card{padding:15px;border:1px solid #f0e2e9;border-radius:17px;background:#fff;box-shadow:0 6px 18px rgba(110,75,95,.04)}
+.challenge-top{display:flex;justify-content:space-between;align-items:center}
+.challenge-number{font-size:10px;color:#c69bb2;letter-spacing:1px}
+.challenge-state{padding:4px 8px;border-radius:20px;background:#f8edf3;color:#b17b99;font-size:9px}
+.challenge-state.complete{background:#e8f5ef;color:#4d9b7c}
+.challenge-card h3{margin:10px 0 4px;color:#755b6d;font-size:13px}
+.challenge-card p{margin:0 0 13px;color:#a38e9d;font-size:10px;line-height:1.8}
+.challenge-progress{background:#f5eaf0}
+.challenge-progress i{background:linear-gradient(90deg,#d58db1,#edb8d0)}
+.challenge-card>small{display:block;text-align:left;margin-top:7px;color:#a48d9c;font-size:9px}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.achievement-badge{min-width:0;min-height:130px;padding:14px 10px;border:1px solid #f0e2e9;border-radius:17px;background:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px}
+.achievement-badge.locked{background:#fbf8fa;border-style:dashed;opacity:.72}
+.badge-symbol{width:39px;height:39px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#f9e3ed,#f2d5e5);color:#a96e8e;font-size:20px}
+.achievement-badge.locked .badge-symbol{filter:grayscale(1);opacity:.55}
+.achievement-badge strong{font-size:11px;color:#755b6d}
+.achievement-badge small{font-size:9px;color:#a48d9c;line-height:1.6}
+@media(min-width:520px){.challenge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
