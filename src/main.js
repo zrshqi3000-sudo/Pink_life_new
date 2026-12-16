@@ -17,10 +17,10 @@ const faDigits = n => new Intl.NumberFormat('fa-IR').format(n);
 const iso = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const jalaliParts = d => Object.fromEntries(partsFmt.formatToParts(d).filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));
 const weekdayIndex = d => ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'].indexOf(weekdayFmt.format(d));
-let calendarOffset = 0;
+let calendarAnchorDate = iso(new Date());
 let selectedCalendarDate = iso(new Date());
 function calendarPage(){
- const anchor=new Date(); anchor.setDate(15); anchor.setMonth(anchor.getMonth()+calendarOffset);
+ const anchor=new Date(calendarAnchorDate+'T12:00:00');
  const target=jalaliParts(anchor), days=[];
  const scan=new Date(anchor); scan.setDate(scan.getDate()-20);
  for(let i=0;i<55;i++){const d=new Date(scan);d.setDate(scan.getDate()+i);const p=jalaliParts(d);if(p.year===target.year&&p.month===target.month)days.push({date:iso(d),day:p.day,weekday:weekdayIndex(d)});}
@@ -109,7 +109,7 @@ function render() {
 }
 app.addEventListener('click',e=>{
  const go=e.target.closest('[data-go],[data-nav]');
- if(go){state.active=go.dataset.go||go.dataset.nav;save();render();return;}\n const month=e.target.closest('[data-month]');if(month){calendarOffset+=Number(month.dataset.month);const anchor=new Date();anchor.setDate(15);anchor.setMonth(anchor.getMonth()+calendarOffset);const p=jalaliParts(anchor);const scan=new Date(anchor);scan.setDate(1);for(let i=0;i<35;i++){const d=new Date(scan);d.setDate(scan.getDate()+i);const q=jalaliParts(d);if(q.year===p.year&&q.month===p.month){selectedCalendarDate=iso(d);break;}}render();return;}\n const day=e.target.closest('[data-calendar-date]');if(day){selectedCalendarDate=day.dataset.calendarDate;render();return;}
+ if(go){state.active=go.dataset.go||go.dataset.nav;save();render();return;}\n const month=e.target.closest('[data-month]');if(month){const direction=Number(month.dataset.month);const anchor=new Date(calendarAnchorDate+'T12:00:00');const current=jalaliParts(anchor);let probe=new Date(anchor);probe.setDate(probe.getDate()+direction*32);for(let i=0;i<35;i++){const q=jalaliParts(probe);if(q.year!==current.year||q.month!==current.month)break;probe.setDate(probe.getDate()+direction);}calendarAnchorDate=iso(probe);selectedCalendarDate=iso(probe);render();return;}\n const day=e.target.closest('[data-calendar-date]');if(day){selectedCalendarDate=day.dataset.calendarDate;render();return;}
  const remove=e.target.closest('[data-remove]');
  if(remove){state[remove.dataset.remove]=state[remove.dataset.remove].filter(x=>x.id!==remove.dataset.id);save();render();return;}
  if(e.target.closest('[data-save-profile]')){state.name=document.querySelector('#name').value.trim();state.birthday=document.querySelector('#birthday').value;save();render();toast('اطلاعات ذخیره شد.');}
