@@ -79,7 +79,7 @@ function selfcarePage(){
  const careOptions=careItems.map((x,i)=>'<label class="care-option"><input type="checkbox" name="care" value="'+i+'" '+(selected.has(i)?'checked':'')+'><span class="care-check">✓</span><span>'+x+'</span></label>').join('');
  const history=[...(state.selfcare||[])].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,14);
  return heading('selfcare','حال خودت را ثبت کن؛ مراقبت‌های کوچک هم مهم‌اند.')+
- '<form class="selfcare-form" data-form="selfcare">'+pickerMarkup('date',todayLog?.date||today)+'+
+ '<form class="selfcare-form" data-form="selfcare">'+pickerMarkup('date',todayLog?.date||today)+
  '<section class="content-panel mood-panel"><div class="panel-heading"><div><span class="eyebrow">HOW ARE YOU?</span><h2>امروز چه حسی داری؟</h2></div><span class="selfcare-date">'+esc(date())+'</span></div><div class="mood-options">'+moodOptions+'</div></section>'+
  '<section class="content-panel care-panel"><div class="panel-heading"><div><span class="eyebrow">GENTLE CARE</span><h2>امروز از خودت مراقبت کردی؟</h2></div></div><div class="care-options">'+careOptions+'</div></section>'+
  '<section class="content-panel care-note-panel"><label for="care-note">چیزی هست که بخواهی درباره‌ی امروزت بنویسی؟</label><textarea id="care-note" name="note" maxlength="700" placeholder="بدون قضاوت، حال و هوایت را بنویس...">'+esc(todayLog?.note||'')+'</textarea><button class="add-btn" type="submit">ذخیره‌ی حال امروز <span>♡</span></button></section></form>'+
