@@ -170,3 +170,10 @@ body{
 .nav-button:focus-visible{outline:2px solid #ca8eae;outline-offset:2px}
 @media(max-width:360px){.bottom-nav{width:calc(100% - 16px);padding-inline:6px;gap:2px}.nav-button{flex-basis:52px;min-width:52px}.nav-button small{font-size:8px}}
 @media(prefers-reduced-motion:no-preference){.nav-button:active{transform:scale(.94)}}
+
+
+/* Shared page frame and restrained entrance motion */
+.page-view{width:100%;min-width:0;animation:pageIn .32s cubic-bezier(.2,.7,.25,1) both}
+.main-content{min-height:calc(100vh - 82px)}
+.page-heading{position:relative}
+.page-heading:after{content:'';display:block;width:42px;height:2px;margin-top:13px;border-radius:4px;background:linear-gradient(90deg,#d990b4,#c5a5d9);opacity:.72}
