@@ -43,6 +43,15 @@ function home() {
   <div class="panel-heading"><div><span class="eyebrow">TO DO</span><h2>کارهای امروز</h2></div><button class="link-btn" data-go="tasks">همه‌ی کارها ←</button></div>
   ${state.tasks.length ? '<div class="task-list">'+state.tasks.slice(0,4).map(t=>'<label class="task-row"><input type="checkbox" data-task="'+t.id+'" '+(t.done?'checked':'')+'><span class="task-check"></span><span class="task-name '+(t.done?'is-done':'')+'">'+esc(t.title)+'</span></label>').join('')+'</div>' : empty('هنوز کاری ثبت نکردی. یک قدم کوچک اضافه کن.')}
  </section>
+ <section class="content-panel home-quick-panel">
+  <div class="panel-heading"><div><span class="eyebrow">A SMALL START</span><h2>از همین‌جا شروع کن</h2></div></div>
+  <form class="add-form home-add-form" data-form="tasks"><input name="value" maxlength="120" required placeholder="یک کار کوچک برای امروز..."><button class="add-btn" aria-label="افزودن کار">＋</button></form>
+  <div class="home-shortcuts">
+   <button class="shortcut-chip" data-go="habits"><span>✳</span> عادت‌ها</button>
+   <button class="shortcut-chip" data-go="goals"><span>◇</span> هدف‌ها</button>
+   <button class="shortcut-chip" data-go="journal"><span>▤</span> دفتر روزانه</button>
+  </div>
+ </section>
  <section class="quote-panel"><span class="quote-mark">“</span><p>قرار نیست همه‌چیز را امروز کامل کنی؛ فقط کافی‌ست از خودت جا نمانی.</p><span class="quote-line"></span></section>`;
 }
 function listPage(k) {
