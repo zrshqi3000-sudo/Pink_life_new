@@ -645,3 +645,16 @@ body{
 .app-shell[data-theme="spider-city"] .theme-art-spider .theme-artwork{background:linear-gradient(145deg,#a51d35,#263f70 62%,#111b31)}
 .app-shell[data-theme="spider-city"] .theme-art-spider .theme-artwork i{inset:10% 18%;width:auto;height:auto;border:1px solid #ffffff99;border-radius:50%;background:repeating-conic-gradient(from 0deg,transparent 0deg 14deg,#ffffff55 14.5deg 15deg,transparent 15.5deg 30deg),repeating-radial-gradient(circle at center,transparent 0 13px,#ffffff55 14px 15px,transparent 16px 27px);box-shadow:0 0 24px #ffffff22}
 .app-shell[data-theme="spider-city"] .theme-art-spider .theme-artwork b{width:120%;height:54%;right:-10%;bottom:-10%;border:0;border-radius:0;background:linear-gradient(90deg,#111b31 0 9%,transparent 9% 14%,#17233b 14% 28%,transparent 28% 33%,#111b31 33% 48%,transparent 48% 54%,#17233b 54% 70%,transparent 70% 76%,#111b31 76%)}
+
+
+/* Pink Life native-select replacement */
+.pink-select{position:relative;display:block;width:100%;min-width:0}
+.pink-select-trigger{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border:1px solid rgba(183,125,155,.2);border-radius:15px;background:linear-gradient(145deg,#fff,#fff8fb);color:#745468;font:inherit;text-align:right;box-shadow:0 5px 16px rgba(111,72,95,.045)}
+.pink-select-trigger:after{content:"⌄";color:#b47798;font-size:1.15rem}
+.pink-select-menu{position:absolute;z-index:60;top:calc(100% + 7px);right:0;left:0;max-height:250px;overflow:auto;padding:6px;border:1px solid #efdce6;border-radius:17px;background:#fffafd;box-shadow:0 16px 38px rgba(84,52,72,.16)}
+.pink-select-menu[hidden]{display:none}
+.pink-select-option{display:block;width:100%;padding:12px 13px;border:0;border-radius:11px;background:transparent;color:#705366;font:inherit;text-align:right}
+.pink-select-option+.pink-select-option{border-top:1px solid #f5eaf0}
+.pink-select-option.selected{background:#f8e9f0;color:#a35f82;font-weight:700}
+.pink-select-option:active{background:#f1dce7}
+.quote-day-label{display:block;margin-top:12px;color:#a57b92;font-size:.72rem}
