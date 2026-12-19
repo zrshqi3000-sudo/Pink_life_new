@@ -3,7 +3,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 
 const KEY = 'pink-life-v1';
-const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], selfcare: [], routines: [], finance: [], vision: [], letters: [], reminders: { enabled:false, time:'09:00', habits:true, tasks:true, routines:true, birthday:true, dailyQuote:true, unfinishedTasks:true }, theme: 'pink' };
+const defaults = { name: '', birthday: '', active: 'home', tasks: [], habits: [], goals: [], notes: [], events: [], selfcare: [], routines: [], finance: [], vision: [], letters: [], reminders: { tasks:false, habits:false, events:false, dailyQuote:false, birthday:false, eventNotificationIds:[] }, theme: 'pink' };
 let state;
 try { state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
 catch { state = { ...defaults }; }
@@ -282,46 +282,49 @@ function achievementsPage(){
 
 function remindersPage(){
  const r={...defaults.reminders,...(state.reminders||{})};
+ const options=[['tasks','کارهای روزانه','هر روز ساعت ۸ صبح'],['habits','پیگیری عادت‌ها','هر روز ساعت ۸ شب'],['events','مناسبت‌ها و رویدادها','روز رویداد، ساعت ۹ صبح'],['dailyQuote','جمله‌ی روزانه','هر روز ساعت ۹ صبح'],['birthday','تبریک تولد','روز تولدت، ساعت ۹ صبح']];
  return heading('reminders','یادآوری‌های آرام و به‌موقع، برای چیزهایی که برایت مهم‌اند.')+
- '<section class="content-panel reminder-panel"><div class="reminder-master"><div><span class="eyebrow">GENTLE REMINDERS</span><h2>یادآوری‌های پینک لایف</h2><p>زمانی را انتخاب کن که دوست داری همراهت باشم.</p></div><label class="switch"><input type="checkbox" name="enabled" form="reminder-settings" '+(r.enabled?'checked':'')+'><span></span></label></div>'+
- '<form id="reminder-settings" class="reminder-form"><label>ساعت یادآوری روزانه<input type="time" name="time" value="'+esc(r.time||'09:00')+'"></label><div class="reminder-options">'+[['tasks','کارهای روزانه'],['habits','پیگیری عادت‌ها'],['routines','روتین‌های شخصی'],['birthday','تبریک تولد'],['dailyQuote','جمله‌ی روزانه'],['unfinishedTasks','کارهای انجام‌نشده']].map(([k,t])=>'<label class="reminder-option"><span>'+t+'</span><input type="checkbox" name="'+k+'" '+(r[k]?'checked':'')+'><i></i></label>').join('')+'</div><button class="add-btn" type="submit">ذخیره و فعال‌سازی یادآوری‌ها</button></form></section>'+
- '<p class="reminder-note">برای نمایش اعلان‌ها در اندروید، اجازه‌ی اعلان‌ها باید از طرف خودت تأیید شود. می‌توانی هر زمان این گزینه‌ها را خاموش کنی.</p>';
+ '<section class="content-panel reminder-panel"><div class="panel-heading"><div><span class="eyebrow">GENTLE REMINDERS</span><h2>یادآوری‌های پینک لایف</h2><p>هر یادآوری را جداگانه روشن یا خاموش کن.</p></div></div>'+
+ '<form id="reminder-settings" class="reminder-form"><div class="reminder-options">'+options.map(([k,t,desc])=>'<label class="reminder-option"><span><strong>'+t+'</strong><small>'+desc+'</small></span><input type="checkbox" name="'+k+'" '+(r[k]?'checked':'')+'><i></i></label>').join('')+'</div><button class="add-btn" type="submit">ذخیره‌ی تنظیمات یادآوری</button></form></section>'+
+ '<p class="reminder-note">زمان هر یادآوری از قبل تنظیم شده و قابل تغییر نیست. برای نمایش اعلان‌ها در اندروید، اجازه‌ی اعلان‌ها باید از طرف خودت تأیید شود.</p>';
 }
 async function applyReminders(){
  const r={...defaults.reminders,...(state.reminders||{})};
- if(!Capacitor.isNativePlatform()) { toast('اعلان زمان‌بندی‌شده در نسخه‌ی نصب‌شده‌ی اندروید فعال می‌شود.'); return; }
+ if(!Capacitor.isNativePlatform()) { toast('اعلان‌های زمان‌بندی‌شده در نسخه‌ی نصب‌شده‌ی اندروید فعال می‌شوند.'); return; }
  try{
   const permission=await LocalNotifications.checkPermissions();
   const granted=permission.display==='granted'?permission:await LocalNotifications.requestPermissions();
   if(granted.display!=='granted'){toast('اجازه‌ی اعلان‌ها داده نشد. از تنظیمات گوشی هم می‌توانی فعالش کنی.');return;}
-  await LocalNotifications.cancel({notifications:[{id:7101},{id:7102},{id:7103},{id:7104},{id:7105},{id:7106},...Array.from({length:365},(_,i)=>({id:7300+i}))]});
-  if(!r.enabled){toast('یادآوری‌ها خاموش شدند.');return;}
-  const [hour,minute]=String(r.time||'09:00').split(':').map(Number);
+  const oldEventIds=Array.isArray(r.eventNotificationIds)?r.eventNotificationIds:[];
+  await LocalNotifications.cancel({notifications:[{id:7101},{id:7102},{id:7103},{id:7104},{id:7105},{id:7106},...Array.from({length:365},(_,i)=>({id:7300+i})),...oldEventIds.map(id=>({id}))]});
   const notifications=[];
-  const daily=(id,title,body)=>notifications.push({id,title,body,schedule:{on:{hour,minute},allowWhileIdle:true}});
-  if(r.tasks)daily(7101,'وقت کارهای کوچکت رسیده','یک قدم کوچک هم می‌تواند روزت را جلو ببرد. 🌷');
-  if(r.habits)daily(7102,'به عادت‌هایت سر بزن','برای ساختن تداوم، همین امروز کافی است.');
-  if(r.routines)daily(7103,'زمان روتین توست','چند دقیقه برای خودت کنار بگذار.');
-   if(r.dailyQuote){
-    const now=new Date(),[qh,qm]=String(r.time||'09:00').split(':').map(Number);
-    const start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),qh,qm);
-    if(start<=now)start.setDate(start.getDate()+1);
-    const dayIndex=Math.floor((start-new Date(start.getFullYear(),0,1))/86400000);
-    const quoteNotices=[];
-    for(let i=0;i<365;i++){const at=new Date(start);at.setDate(start.getDate()+i);const quoteIndex=(dayIndex+i)%365;quoteNotices.push({id:7300+i,title:'جمله‌ی امروز پینک لایف',body:dailyQuotes[quoteIndex],schedule:{at,allowWhileIdle:true}});}
-    notifications.push(...quoteNotices);
-   }
-   if(r.unfinishedTasks){const today=iso(new Date()),pending=(state.tasks||[]).filter(t=>!t.done&&(!t.date||t.date<=today));if(pending.length){const names=pending.slice(0,3).map(t=>t.title).join('، ');daily(7106,(state.name?state.name+'، ':'')+'چند کار هنوز منتظر توست',names+(pending.length>3?' و چند کار دیگر':'')+'؛ هر کدام را که توانستی انجام بده.');}}
+  const daily=(id,title,body,hour,minute=0)=>notifications.push({id,title,body,schedule:{on:{hour,minute},allowWhileIdle:true}});
+  if(r.tasks)daily(7101,'وقت کارهای کوچکت رسیده','یک قدم کوچک هم می‌تواند روزت را جلو ببرد. 🌷',8);
+  if(r.habits)daily(7102,'به عادت‌هایت سر بزن','برای ساختن تداوم، همین امروز کافی است.',20);
+  if(r.dailyQuote){
+   const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),9,0,0);
+   if(start<=now)start.setDate(start.getDate()+1);
+   const dayIndex=Math.floor((start-new Date(start.getFullYear(),0,1))/86400000);
+   for(let i=0;i<365;i++){const at=new Date(start);at.setDate(start.getDate()+i);notifications.push({id:7300+i,title:'جمله‌ی امروز پینک لایف',body:dailyQuotes[(dayIndex+i)%365],schedule:{at,allowWhileIdle:true}});}
+  }
+  if(r.events){
+   const futureEvents=(state.events||[]).filter(x=>x.date&&x.date>=iso(new Date())).slice(0,200);
+   r.eventNotificationIds=futureEvents.map((x,i)=>7400+i);
+   futureEvents.forEach((event,i)=>{
+    const [y,mo,d]=event.date.split('-').map(Number),at=new Date(y,mo-1,d,9,0,0);
+    if(at>new Date())notifications.push({id:7400+i,title:'امروز یک مناسبت داری',body:event.title,schedule:{at,allowWhileIdle:true}});
+   });
+  }else r.eventNotificationIds=[];
   if(r.birthday&&state.birthday){
-   const b=new Date(state.birthday+'T12:00:00'),now=new Date(),next=new Date(now.getFullYear(),b.getMonth(),b.getDate(),hour,minute);
+   const b=new Date(state.birthday+'T12:00:00'),now=new Date(),next=new Date(now.getFullYear(),b.getMonth(),b.getDate(),9,0,0);
    if(next<=now)next.setFullYear(next.getFullYear()+1);
    notifications.push({id:7104,title:(state.name?state.name+'، ':'')+'تولدت مبارک! 🎂',body:'پینک لایف امروز را به افتخار تو جشن می‌گیرد.',schedule:{at:next,allowWhileIdle:true}});
   }
+  state.reminders=r;save();
   if(notifications.length)await LocalNotifications.schedule({notifications});
-  toast('یادآوری‌ها با موفقیت زمان‌بندی شدند.');
- }catch(err){console.error(err);toast('زمان‌بندی اعلان‌ها انجام نشد. نسخه‌ی اندروید را دوباره بساز و مجوز اعلان را بررسی کن.');}
+  toast('تنظیمات یادآوری ذخیره شد.');
+ }catch(err){console.error(err);toast('زمان‌بندی اعلان‌ها انجام نشد. نسخه‌ی اندروید و مجوز اعلان را بررسی کن.');}
 }
-
 function more() {
  const items=[['calendar','تقویم و روزهای خاص','▦'],['selfcare','مراقبت از خود','♡'],['routines','روتین‌های روزانه','◷'],['finance','مدیریت مالی','◈'],['vision','تابلوی آرزوها','✧'],['achievements','دستاوردها و چالش‌ها','🏅'],['reminders','یادآوری‌ها و اعلان‌ها','◷'],['themes','انتخاب تم و دنیای بصری','✧'],['letters','نامه‌ای به آینده','✉'],['settings','تنظیمات و پشتیبان‌گیری','⚙'],['timer','تایمر تمرکز','◷']];
  return heading('more','هر چیزی که برای زندگی روزمره‌ات نیاز داری.')+'<div class="more-grid">'+items.map(x=>'<button class="more-tile" data-go="'+x[0]+'"><span>'+x[2]+'</span><strong>'+x[1]+'</strong><b>←</b></button>').join('')+'</div>';
@@ -395,7 +398,7 @@ function render() {
   wrap.append(hidden,trigger,menu);select.replaceWith(wrap);
  });
 }
-app.addEventListener('submit',async e=>{const f=e.target.closest('#reminder-settings');if(!f)return;e.preventDefault();const fd=new FormData(f);state.reminders={enabled:fd.get('enabled')==='on',time:fd.get('time')||'09:00',tasks:fd.get('tasks')==='on',habits:fd.get('habits')==='on',routines:fd.get('routines')==='on',birthday:fd.get('birthday')==='on',dailyQuote:fd.get('dailyQuote')==='on',unfinishedTasks:fd.get('unfinishedTasks')==='on'};save();await applyReminders();render();});
+app.addEventListener('submit',async e=>{const f=e.target.closest('#reminder-settings');if(!f)return;e.preventDefault();const fd=new FormData(f);state.reminders={...defaults.reminders,...(state.reminders||{}),tasks:fd.get('tasks')==='on',habits:fd.get('habits')==='on',events:fd.get('events')==='on',dailyQuote:fd.get('dailyQuote')==='on',birthday:fd.get('birthday')==='on'};save();await applyReminders();render();});
 app.addEventListener('click',e=>{
  const menuToggle=e.target.closest('[data-menu-toggle]');
  if(menuToggle){const wrap=menuToggle.closest('.pink-select'),menu=wrap.querySelector('.pink-select-menu');app.querySelectorAll('.pink-select-menu').forEach(x=>{if(x!==menu)x.hidden=true;});menu.hidden=!menu.hidden;return;}
