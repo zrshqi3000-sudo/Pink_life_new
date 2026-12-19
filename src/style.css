@@ -743,3 +743,17 @@ body{
 .app-shell[data-theme="spider-city"] .add-form input,
 .app-shell[data-theme="spider-city"] .settings-panel input,
 .app-shell[data-theme="spider-city"] .journal-form textarea{color:#fff1f3}
+
+
+/* Theme picker previews: show the actual artwork before activation */
+.theme-card.theme-art-hogwarts .theme-artwork{
+ background-image:linear-gradient(180deg,rgba(15,18,31,.08),rgba(15,18,31,.22)),url('/theme-hogwarts.svg');
+ background-size:cover;background-position:center 42%;background-repeat:no-repeat;
+}
+.theme-card.theme-art-spider .theme-artwork{
+ background-image:linear-gradient(180deg,rgba(10,17,30,.08),rgba(10,17,30,.22)),url('/theme-spider-city.svg');
+ background-size:cover;background-position:center 42%;background-repeat:no-repeat;
+}
+/* Fixed full-screen backgrounds are expensive to composite on mobile GPUs */
+.app-shell[data-theme="hogwarts"],
+.app-shell[data-theme="spider-city"]{background-attachment:scroll}
