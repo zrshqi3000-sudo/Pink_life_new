@@ -2,7 +2,7 @@ name: Pink Life Android build
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/calendar-events-rtl]
   pull_request:
     branches: [main]
   workflow_dispatch:
