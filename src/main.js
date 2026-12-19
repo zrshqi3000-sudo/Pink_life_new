@@ -464,7 +464,7 @@ app.addEventListener('submit',e=>{
  if(key==='events'){const eventDate=FormDataDate(f);if(!eventDate){toast('اول یک روز را انتخاب کن.');return;}state.events.push({id:id(),title:value,date:eventDate});}
  else if(key==='habits')state.habits.push({id:id(),title:value,doneDates:[]});
  else state[key].push({id:id(),title:value,done:false,date:FormDataDate(f)||iso(new Date()),priority:key==='tasks'?(new FormData(f).get('priority')||'normal'):'normal'});
- save();render();if(key==='events'&&state.reminders?.events)applyReminders();if(key==='tasks'&&state.reminders?.enabled)applyReminders();toast('با موفقیت ذخیره شد.');
+ save();render();if(key==='events'&&state.reminders?.events)applyReminders();if(key==='tasks'&&state.reminders?.tasks)applyReminders();toast('با موفقیت ذخیره شد.');
 });
 app.addEventListener('input',e=>{if(e.target.matches('[data-journal-search]')){journalQuery=e.target.value;const cursor=e.target.selectionStart;render();const field=app.querySelector('[data-journal-search]');field.focus();field.setSelectionRange(cursor,cursor);}});
 app.addEventListener('change',e=>{
@@ -481,7 +481,7 @@ app.addEventListener('change',e=>{
   return;
  }
  if(e.target.matches('[data-routine-toggle]')){const item=state.routines.find(x=>x.id===e.target.dataset.routineToggle);if(item){item.doneDates=item.doneDates||[];const today=iso(new Date());item.doneDates=e.target.checked?[...new Set([...item.doneDates,today])]:item.doneDates.filter(d=>d!==today);save();render();}return;}
- if(e.target.matches('[data-task]')){const t=state.tasks.find(x=>x.id===e.target.dataset.task);if(t)t.done=e.target.checked;save();render();if(state.reminders?.enabled)applyReminders();}
+ if(e.target.matches('[data-task]')){const t=state.tasks.find(x=>x.id===e.target.dataset.task);if(t)t.done=e.target.checked;save();render();if(state.reminders?.tasks)applyReminders();}
  if(e.target.id==='backup'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result).data;if(!d||!Array.isArray(d.tasks))throw Error();state={...defaults,...d};save();render();toast('پشتیبان بازیابی شد.');}catch{toast('فایل پشتیبان معتبر نیست.');}};r.readAsText(e.target.files[0]);}
 });
 render();
