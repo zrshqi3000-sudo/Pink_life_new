@@ -73,7 +73,7 @@ function calendarPage(){
  '<section class="content-panel calendar-panel"><div class="calendar-toolbar"><button class="calendar-arrow" data-month="-1" aria-label="ماه قبل">‹</button><strong>'+esc(monthName)+'</strong><button class="calendar-arrow" data-month="1" aria-label="ماه بعد">›</button></div><div class="calendar-weekdays">'+['ش','ی','د','س','چ','پ','ج'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="calendar-grid">'+cellsHtml+'</div><div class="calendar-legend"><span><i></i> امروز</span><span><i></i> روز ثبت‌شده</span></div></section>'+
  '<section class="content-panel selected-day-panel"><div class="panel-heading"><div><span class="eyebrow">YOUR MOMENT</span><h2>'+esc(selectedLabel||'یک روز را انتخاب کن')+'</h2></div></div>'+
  (selectedEvents.length?'<div class="event-list">'+selectedEvents.map(x=>'<div class="event-row"><span class="event-dot"></span><span>'+esc(x.title)+'</span><button class="remove-btn" data-remove="events" data-id="'+x.id+'">×</button></div>').join('')+'</div>':empty('برای این روز هنوز مناسبتی ثبت نکردی.'))+
- '<form class="event-form" data-form="events">'+pickerMarkup('date',selected)+'<input name="value" maxlength="100" required placeholder="نام روز یا مناسبت..."><button class="add-btn">ثبت روز <span>＋</span></button></form></section>';
+ '<form class="event-form" data-form="events">'+pickerMarkup('date',selected)+'<input name="value" dir="rtl" maxlength="100" required placeholder="نام روز یا مناسبت..."><button class="add-btn">ثبت روز <span>＋</span></button></form></section>';
 }
 
 
