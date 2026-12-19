@@ -685,3 +685,61 @@ body{
 .app-shell[data-theme="spider-city"] .theme-art-spider .theme-artwork{background:linear-gradient(135deg,#101b31,#a52c43 55%,#1764a6)}
 .app-shell[data-theme="spider-city"] .theme-art-spider .theme-artwork:after{width:160px;height:160px;right:-20px;top:-80px;border-color:#ffffff99;box-shadow:0 0 0 12px #ffffff12,0 0 0 25px #ffffff0a}
 .app-shell[data-theme="spider-city"] .theme-art-spider .theme-artwork b{width:100%;height:62%;right:0;bottom:0;border:0;border-radius:0;background:linear-gradient(90deg,#111827 0 12%,transparent 12% 18%,#1b2635 18% 29%,transparent 29% 35%,#111827 35% 50%,transparent 50% 56%,#1b2635 56% 68%,transparent 68% 74%,#111827 74%)}
+
+
+/* Theme artwork and readable contrast pass */
+.app-shell[data-theme="hogwarts"]{
+ background-image:linear-gradient(180deg,rgba(13,17,30,.76),rgba(22,20,30,.9)),url('/theme-hogwarts.svg');
+ background-size:cover;background-position:center top;background-repeat:no-repeat;background-attachment:fixed;
+}
+.app-shell[data-theme="spider-city"]{
+ background-image:linear-gradient(180deg,rgba(10,17,30,.74),rgba(13,20,33,.9)),url('/theme-spider-city.svg');
+ background-size:cover;background-position:center top;background-repeat:no-repeat;background-attachment:fixed;
+}
+.app-shell[data-theme="hogwarts"] .theme-art-hogwarts .theme-artwork{
+ background-image:linear-gradient(180deg,rgba(15,18,31,.08),rgba(15,18,31,.18)),url('/theme-hogwarts.svg');
+ background-size:cover;background-position:center 42%;
+}
+.app-shell[data-theme="spider-city"] .theme-art-spider .theme-artwork{
+ background-image:linear-gradient(180deg,rgba(10,17,30,.08),rgba(10,17,30,.18)),url('/theme-spider-city.svg');
+ background-size:cover;background-position:center 42%;
+}
+/* Spider City: lift low-contrast secondary text across every screen */
+.app-shell[data-theme="spider-city"] .page-heading h1,
+.app-shell[data-theme="spider-city"] .section-title h2,
+.app-shell[data-theme="spider-city"] .panel-heading h2,
+.app-shell[data-theme="spider-city"] .theme-card-copy strong,
+.app-shell[data-theme="spider-city"] .task-name,
+.app-shell[data-theme="spider-city"] .metric,
+.app-shell[data-theme="spider-city"] .calendar-toolbar strong,
+.app-shell[data-theme="spider-city"] .monthly-event-title,
+.app-shell[data-theme="spider-city"] .data-row,
+.app-shell[data-theme="spider-city"] .content-panel h3{color:#fff1f3}
+.app-shell[data-theme="spider-city"] .page-heading p,
+.app-shell[data-theme="spider-city"] .muted,
+.app-shell[data-theme="spider-city"] .metric-label,
+.app-shell[data-theme="spider-city"] .card-foot,
+.app-shell[data-theme="spider-city"] .theme-card-copy small,
+.app-shell[data-theme="spider-city"] .theme-card-copy>span,
+.app-shell[data-theme="spider-city"] .tiny-date,
+.app-shell[data-theme="spider-city"] .monthly-event-date,
+.app-shell[data-theme="spider-city"] .content-panel label,
+.app-shell[data-theme="spider-city"] .content-panel small,
+.app-shell[data-theme="spider-city"] .content-panel .eyebrow{color:#e0cbd1}
+.app-shell[data-theme="spider-city"] .content-panel a,
+.app-shell[data-theme="spider-city"] .link-btn,
+.app-shell[data-theme="spider-city"] .text-button{color:#ff9eae}
+.app-shell[data-theme="spider-city"] .tiny-date,
+.app-shell[data-theme="spider-city"] .event-month-count,
+.app-shell[data-theme="spider-city"] .theme-select{background:#29384b;color:#ffe8ed;border:1px solid #536b87}
+.app-shell[data-theme="spider-city"] input::placeholder,
+.app-shell[data-theme="spider-city"] textarea::placeholder{color:#b9c3d0}
+.app-shell[data-theme="spider-city"] .task-check{border-color:#9c7180}
+.app-shell[data-theme="spider-city"] .task-row input:checked+.task-check{background:#d83c50;border-color:#ff8390}
+.app-shell[data-theme="spider-city"] .quote-panel p{color:#f0dce2}
+.app-shell[data-theme="spider-city"] .nav-button.active{color:#fff}
+.app-shell[data-theme="spider-city"] .progress-ring strong{color:#f7dce2}
+.app-shell[data-theme="spider-city"] .progress-ring small{color:#d7c2ca}
+.app-shell[data-theme="spider-city"] .add-form input,
+.app-shell[data-theme="spider-city"] .settings-panel input,
+.app-shell[data-theme="spider-city"] .journal-form textarea{color:#fff1f3}
