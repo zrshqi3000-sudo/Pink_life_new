@@ -202,7 +202,7 @@ body{
 .selected-day-panel{padding:16px 14px}
 .selected-day-panel .panel-heading h2{font-size:13px;line-height:1.9}
 .event-form{display:flex;gap:8px;margin-top:14px}
-.event-form input{flex:1;min-width:0;border:1px solid #f3e4ec;background:#fff;border-radius:14px;padding:12px;font-size:11px;color:#594657;outline:0};direction:rtl;text-align:right
+.event-form input{flex:1;min-width:0;border:1px solid #f3e4ec;background:#fff;border-radius:14px;padding:12px;font-size:11px;color:#594657;outline:0;direction:rtl;text-align:right}
 .event-form input:focus{border-color:#e4a6c4;box-shadow:0 0 0 3px #f7e2ed}
 .event-form .add-btn{white-space:nowrap}
 .event-list{display:grid;gap:8px}
