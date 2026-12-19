@@ -3,6 +3,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 
 const KEY = 'pink-life-v1';
+const defaults = { name:'', birthday:'', active:'home', tasks:[], habits:[], goals:[], notes:[], events:[], selfcare:[], routines:[], finance:[], vision:[], letters:[], reminders:{tasks:false,habits:false,events:false,dailyQuote:false,birthday:false,eventNotificationIds:[]}, theme:'pink' };
 let state;
 try { state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
 catch { state = { ...defaults }; }
