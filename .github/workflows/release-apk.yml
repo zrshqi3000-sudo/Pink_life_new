@@ -2,6 +2,11 @@ name: Pink Life release APK (unsigned)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fix/calendar-events-rtl
+    paths:
+      - '.github/workflows/release-apk.yml'
 
 jobs:
   release-apk:
