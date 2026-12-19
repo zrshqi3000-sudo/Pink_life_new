@@ -72,7 +72,7 @@ function calendarPage(){
  return heading('calendar','روزها و اتفاق‌هایی که دوست داری به خاطر بسپاری.')+
  '<section class="content-panel calendar-panel"><div class="calendar-toolbar"><button class="calendar-arrow" data-month="-1" aria-label="ماه قبل">‹</button><strong>'+esc(monthName)+'</strong><button class="calendar-arrow" data-month="1" aria-label="ماه بعد">›</button></div><div class="calendar-weekdays">'+['ش','ی','د','س','چ','پ','ج'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="calendar-grid">'+cellsHtml+'</div><div class="calendar-legend"><span><i></i> امروز</span><span><i></i> روز ثبت‌شده</span></div></section>'+
  '<section class="content-panel selected-day-panel"><div class="panel-heading"><div><span class="eyebrow">YOUR MOMENT</span><h2>'+esc(selectedLabel||'یک روز را انتخاب کن')+'</h2></div></div>'+
- (selectedEvents.length?'<div class="event-list">'+selectedEvents.map(x=>'<div class="event-row"><span class="event-dot"></span><span>'+esc(x.title)+'</span><button class="remove-btn" data-remove="events" data-id="'+x.id+'">×</button></div>').join('')+'</div>':empty('برای این روز هنوز مناسبتی ثبت نکردی.'))+
+ (selectedEvents.length?'<div class="event-list">'+selectedEvents.map(x=>'<div class="event-row"><span class="event-dot"></span><span>'+esc(x.title)+'</span><button type="button" class="edit-btn" data-edit-event="'+x.id+'" aria-label="ویرایش مناسبت">✎</button><button type="button" class="remove-btn" data-remove="events" data-id="'+x.id+'">×</button></div>').join('')+'</div>':empty('برای این روز هنوز مناسبتی ثبت نکردی.'))+
  '<form class="event-form" data-form="events">'+pickerMarkup('date',selected)+'<input name="value" dir="rtl" maxlength="100" required placeholder="نام روز یا مناسبت..."><button class="add-btn">ثبت روز <span>＋</span></button></form></section>';
 }
 
@@ -435,6 +435,8 @@ app.addEventListener('click',e=>{
  const day=e.target.closest('[data-calendar-date]');if(day){selectedCalendarDate=day.dataset.calendarDate;render();return;}
  const archiveNote=e.target.closest('[data-archive-note]');if(archiveNote){const note=state.notes.find(n=>n.id===archiveNote.dataset.archiveNote);if(note)note.archived=!note.archived;save();render();return;}
  const archiveToggle=e.target.closest('[data-journal-archive]');if(archiveToggle){journalShowArchive=!journalShowArchive;journalQuery='';render();return;}
+ const editEvent=e.target.closest('[data-edit-event]');
+ if(editEvent){const event=state.events.find(x=>x.id===editEvent.dataset.editEvent);if(event){const next=prompt('عنوان تازه‌ی مناسبت:',event.title);if(next!==null&&next.trim()){event.title=next.trim();save();render();toast('مناسبت ویرایش شد.');}}return;}
  const remove=e.target.closest('[data-remove]');
  if(remove){state[remove.dataset.remove]=state[remove.dataset.remove].filter(x=>x.id!==remove.dataset.id);save();render();return;}
  if(e.target.closest('[data-save-profile]')){state.name=document.querySelector('#name').value.trim();state.birthday=document.querySelector('[data-date-value="birthday"]').value;save();render();toast('اطلاعات ذخیره شد.');}
