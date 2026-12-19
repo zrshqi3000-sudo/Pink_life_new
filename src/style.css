@@ -640,3 +640,48 @@ body{
 
 
 .finance-savings{margin:24px 0}.saving-create-form{display:grid;gap:12px;padding:16px;border:1px solid #eadce5;border-radius:20px;background:#fff}.saving-create-form label{display:grid;gap:7px;color:#786274;font-size:11px}.saving-create-form input{width:100%;min-width:0;padding:12px;border:1px solid #eadce5;border-radius:12px;background:#fffafd;color:#493b49;font:inherit;direction:rtl}.saving-form-amounts{display:grid;grid-template-columns:1fr 1fr;gap:9px}.saving-goal-list{display:grid;gap:10px;margin-top:12px}.saving-goal-card{padding:15px;border:1px solid #eadce5;border-radius:18px;background:linear-gradient(145deg,#fff,#fff7fa);box-shadow:0 8px 22px #79566b0d}.saving-goal-head,.saving-goal-amounts,.saving-goal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}.saving-goal-head small{color:#aa8298;font-size:9px}.saving-goal-head h3{margin:4px 0 0;color:#594454;font-size:13px}.saving-goal-amounts{margin:15px 0 9px;color:#776477;font-size:10px}.saving-goal-amounts strong{color:#9d5276;font-size:15px}.saving-goal-amounts small{font-size:9px}.saving-progress{height:9px;overflow:hidden;border-radius:10px;background:#f1e7ed}.saving-progress i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#c779a0,#e2ad87)}.saving-goal-foot{margin-top:10px;color:#927d8b;font-size:10px}.saving-goal-foot .soft-mini{border:1px solid #eadce5;border-radius:10px;padding:7px 10px;background:#fff;color:#9c6280;font:inherit}@media(max-width:360px){.saving-form-amounts{grid-template-columns:1fr}}
+
+
+/* Calendar event entry and monthly overview */
+.event-entry-box{display:grid;gap:10px;width:100%;padding:14px;border:1px solid #e8c5d6;border-radius:18px;background:linear-gradient(145deg,#fffafd,#fff3f8);box-shadow:0 7px 20px rgba(170,105,139,.08)}
+.event-entry-title{font-size:12px;font-weight:700;color:#93627c;padding-bottom:8px;border-bottom:1px solid #f1dfe8}
+.event-entry-box .date-field{width:100%;min-width:0}
+.event-entry-box>input{width:100%;min-height:45px;border:1px solid #e9d3df;border-radius:12px;padding:11px 13px;background:#fff;color:#594657;font:inherit;font-size:12px;direction:rtl;text-align:right;outline:0}
+.event-entry-box>input:focus{border-color:#d28bab;box-shadow:0 0 0 3px #f7e2ed}
+.event-entry-box>.add-btn{width:100%;min-height:43px}
+.monthly-events-panel{margin-top:14px;padding:16px 14px}
+.event-month-count{flex:none;padding:6px 9px;border-radius:20px;background:#fbedf4;color:#a86f8e;font-size:10px}
+.monthly-event-list{margin-top:12px}
+.monthly-event-list .event-row{display:grid;grid-template-columns:7px minmax(0,auto) minmax(0,1fr) auto auto;gap:8px}
+.monthly-event-date{color:#a27e92;font-size:9px;white-space:nowrap}
+.monthly-event-title{min-width:0;color:#70566a;font-size:11px;overflow-wrap:anywhere}
+@media(max-width:370px){.monthly-event-list .event-row{grid-template-columns:7px 1fr auto auto}.monthly-event-date{grid-column:2}.monthly-event-title{grid-column:2}.monthly-event-list .edit-btn,.monthly-event-list .remove-btn{grid-row:1/3}}
+
+/* Distinct colour systems for Hogwarts and Spider City */
+.app-shell[data-theme="hogwarts"]{--accent:#b78a42;--world-ink:#eee4d0;--world-muted:#c6b59b;background:radial-gradient(ellipse at 12% 8%,#684b3b55,transparent 28%),radial-gradient(ellipse at 90% 15%,#9b783633,transparent 30%),linear-gradient(155deg,#171923,#252432 55%,#33272b);color:#eee4d0}
+.app-shell[data-theme="hogwarts"] .main-content{background:radial-gradient(ellipse at 50% 12%,#b78a4212,transparent 38%)}
+.app-shell[data-theme="hogwarts"] .hero{border:1px solid #b78a4266;background:linear-gradient(130deg,#25283b,#513b43 55%,#92703d);box-shadow:0 18px 42px #08091088,inset 0 1px #ffffff22}
+.app-shell[data-theme="hogwarts"] .content-panel,.app-shell[data-theme="hogwarts"] .overview-card,.app-shell[data-theme="hogwarts"] .quote-panel{color:#eee4d0;background:linear-gradient(145deg,#302d38,#24232e);border:1px solid #b78a424d;box-shadow:0 12px 30px #08091055}
+.app-shell[data-theme="hogwarts"] .content-panel h2,.app-shell[data-theme="hogwarts"] .overview-card strong,.app-shell[data-theme="hogwarts"] .panel-heading h2{color:#f0dfbd}
+.app-shell[data-theme="hogwarts"] .content-panel p,.app-shell[data-theme="hogwarts"] .eyebrow,.app-shell[data-theme="hogwarts"] .calendar-toolbar strong{color:#c6ad83}
+.app-shell[data-theme="hogwarts"] .bottom-nav{background:#211f2beF;border:1px solid #b78a4255;box-shadow:0 12px 36px #08091088}
+.app-shell[data-theme="hogwarts"] .nav-button{color:#b9a98e}
+.app-shell[data-theme="hogwarts"] .nav-button.active,.app-shell[data-theme="hogwarts"] .add-btn{background:linear-gradient(135deg,#79503f,#b78a42);color:#fff8e9}
+.app-shell[data-theme="hogwarts"] input:not([type="checkbox"]):not([type="radio"]),.app-shell[data-theme="hogwarts"] textarea,.app-shell[data-theme="hogwarts"] select,.app-shell[data-theme="hogwarts"] .date-trigger,.app-shell[data-theme="hogwarts"] .date-picker-pop{background:#211f2b;color:#f0e5d1;border-color:#927044}
+.app-shell[data-theme="hogwarts"] .event-row,.app-shell[data-theme="hogwarts"] .routine-row,.app-shell[data-theme="hogwarts"] .care-option{background:#292632;border-color:#80633d;color:#eee4d0}
+.app-shell[data-theme="hogwarts"] .theme-art-hogwarts .theme-artwork{background:linear-gradient(135deg,#171d35,#5a3945 55%,#b58a43)}
+.app-shell[data-theme="hogwarts"] .theme-art-hogwarts .theme-artwork b{width:40%;height:78%;right:30%;bottom:-4%;border:2px solid #d5b66e;border-bottom:0;border-radius:45% 45% 0 0;background:linear-gradient(90deg,#ffffff18,#ffffff05)}
+.app-shell[data-theme="spider-city"]{--accent:#e33c4d;--world-ink:#f4e8eb;--world-muted:#c4aeb4;background:radial-gradient(ellipse at 15% 8%,#e33c4d33,transparent 28%),radial-gradient(ellipse at 90% 20%,#1764a633,transparent 32%),linear-gradient(155deg,#101522,#171e2b 58%,#202638);color:#f4e8eb}
+.app-shell[data-theme="spider-city"] .main-content{background:radial-gradient(ellipse at 50% 10%,#1764a622,transparent 38%)}
+.app-shell[data-theme="spider-city"] .hero{border:1px solid #e34b5b66;background:linear-gradient(130deg,#17263e,#a52c43 56%,#173f70);box-shadow:0 18px 42px #080d1888,inset 0 1px #ffffff22}
+.app-shell[data-theme="spider-city"] .content-panel,.app-shell[data-theme="spider-city"] .overview-card,.app-shell[data-theme="spider-city"] .quote-panel{color:#f4e8eb;background:linear-gradient(145deg,#222b3a,#171e2a);border:1px solid #e34b5b44;box-shadow:0 12px 30px #080d1855}
+.app-shell[data-theme="spider-city"] .content-panel h2,.app-shell[data-theme="spider-city"] .overview-card strong,.app-shell[data-theme="spider-city"] .panel-heading h2{color:#ffe7eb}
+.app-shell[data-theme="spider-city"] .content-panel p,.app-shell[data-theme="spider-city"] .eyebrow,.app-shell[data-theme="spider-city"] .calendar-toolbar strong{color:#d5aeb8}
+.app-shell[data-theme="spider-city"] .bottom-nav{background:#141c2bed;border:1px solid #e34b5b55;box-shadow:0 12px 36px #080d1888}
+.app-shell[data-theme="spider-city"] .nav-button{color:#b8aab1}
+.app-shell[data-theme="spider-city"] .nav-button.active,.app-shell[data-theme="spider-city"] .add-btn{background:linear-gradient(135deg,#a52c43,#1764a6);color:#fff}
+.app-shell[data-theme="spider-city"] input:not([type="checkbox"]):not([type="radio"]),.app-shell[data-theme="spider-city"] textarea,.app-shell[data-theme="spider-city"] select,.app-shell[data-theme="spider-city"] .date-trigger,.app-shell[data-theme="spider-city"] .date-picker-pop{background:#171f2d;color:#f4e8eb;border-color:#45668c}
+.app-shell[data-theme="spider-city"] .event-row,.app-shell[data-theme="spider-city"] .routine-row,.app-shell[data-theme="spider-city"] .care-option{background:#202a39;border-color:#3e5878;color:#f4e8eb}
+.app-shell[data-theme="spider-city"] .theme-art-spider .theme-artwork{background:linear-gradient(135deg,#101b31,#a52c43 55%,#1764a6)}
+.app-shell[data-theme="spider-city"] .theme-art-spider .theme-artwork:after{width:160px;height:160px;right:-20px;top:-80px;border-color:#ffffff99;box-shadow:0 0 0 12px #ffffff12,0 0 0 25px #ffffff0a}
+.app-shell[data-theme="spider-city"] .theme-art-spider .theme-artwork b{width:100%;height:62%;right:0;bottom:0;border:0;border-radius:0;background:linear-gradient(90deg,#111827 0 12%,transparent 12% 18%,#1b2635 18% 29%,transparent 29% 35%,#111827 35% 50%,transparent 50% 56%,#1b2635 56% 68%,transparent 68% 74%,#111827 74%)}
