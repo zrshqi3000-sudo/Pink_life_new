@@ -28,6 +28,15 @@ function dailyQuote(dateValue=iso(new Date())){
 const faDigits = n => new Intl.NumberFormat('fa-IR').format(n);
 const iso = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const jalaliParts = d => Object.fromEntries(partsFmt.formatToParts(d).filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));
+function adjacentJalaliMonthDate(anchor,direction){
+ const current=jalaliParts(anchor), probe=new Date(anchor);
+ for(let i=0;i<40;i++){
+  probe.setDate(probe.getDate()+direction);
+  const next=jalaliParts(probe);
+  if(next.year!==current.year||next.month!==current.month)return iso(probe);
+ }
+ return iso(anchor);
+}
 const weekdayIndex = d => ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'].indexOf(weekdayFmt.format(d));
 function jalaliDateLabel(value){
  if(!value)return 'انتخاب تاریخ';
@@ -399,10 +408,7 @@ app.addEventListener('click',e=>{
  if(habitMonthButton){
   const direction=Number(habitMonthButton.dataset.habitMonth);
   const anchor=new Date(habitMonthAnchor+'T12:00:00');
-  const current=jalaliParts(anchor);
-  const probe=new Date(anchor);probe.setDate(probe.getDate()+direction*32);
-  for(let i=0;i<35;i++){const p=jalaliParts(probe);if(p.year!==current.year||p.month!==current.month)break;probe.setDate(probe.getDate()+direction);}
-  habitMonthAnchor=iso(probe);render();return;
+  habitMonthAnchor=adjacentJalaliMonthDate(anchor,direction);render();return;
  }
  const taskFilterButton=e.target.closest('[data-task-filter]');
  if(taskFilterButton){taskFilter=taskFilterButton.dataset.taskFilter;render();return;}
@@ -420,12 +426,12 @@ app.addEventListener('click',e=>{
  const openPicker=e.target.closest('[data-date-trigger]');
  if(openPicker){const name=openPicker.dataset.dateTrigger,pop=app.querySelector('[data-date-pop="'+name+'"]');if(pop){pop.hidden=!pop.hidden;if(!pop.hidden){const val=app.querySelector('[data-date-value="'+name+'"]').value||iso(new Date());pop.dataset.anchor=val;pop.innerHTML=pickerCalendar(name,val);}}return;}
  const pickerMonth=e.target.closest('[data-picker-month]');
- if(pickerMonth){const name=pickerMonth.dataset.pickerName,pop=app.querySelector('[data-date-pop="'+name+'"]');const anchor=new Date(pop.dataset.anchor+'T12:00:00'),direction=Number(pickerMonth.dataset.pickerMonth),current=jalaliParts(anchor);let probe=new Date(anchor);probe.setDate(probe.getDate()+direction*32);for(let i=0;i<35;i++){const p=jalaliParts(probe);if(p.year!==current.year||p.month!==current.month)break;probe.setDate(probe.getDate()+direction);}pop.dataset.anchor=iso(probe);pop.innerHTML=pickerCalendar(name,pop.dataset.anchor);return;}
+ if(pickerMonth){const name=pickerMonth.dataset.pickerName,pop=app.querySelector('[data-date-pop="'+name+'"]');const anchor=new Date(pop.dataset.anchor+'T12:00:00'),direction=Number(pickerMonth.dataset.pickerMonth);pop.dataset.anchor=adjacentJalaliMonthDate(anchor,direction);pop.innerHTML=pickerCalendar(name,pop.dataset.anchor);return;}
  const pickerDay=e.target.closest('[data-picker-day]');
  if(pickerDay){const name=pickerDay.dataset.pickerName,value=pickerDay.dataset.pickerDay;app.querySelector('[data-date-value="'+name+'"]').value=value;app.querySelector('[data-date-label="'+name+'"]').textContent=jalaliDateLabel(value);app.querySelector('[data-date-pop="'+name+'"]').hidden=true;return;}
  const pickerClear=e.target.closest('[data-picker-clear]');
  if(pickerClear){const name=pickerClear.dataset.pickerClear;app.querySelector('[data-date-value="'+name+'"]').value='';app.querySelector('[data-date-label="'+name+'"]').textContent='انتخاب تاریخ';app.querySelector('[data-date-pop="'+name+'"]').hidden=true;return;}
- const month=e.target.closest('[data-month]');if(month){const direction=Number(month.dataset.month);const anchor=new Date(calendarAnchorDate+'T12:00:00');const current=jalaliParts(anchor);let probe=new Date(anchor);probe.setDate(probe.getDate()+direction*32);for(let i=0;i<35;i++){const q=jalaliParts(probe);if(q.year!==current.year||q.month!==current.month)break;probe.setDate(probe.getDate()+direction);}calendarAnchorDate=iso(probe);selectedCalendarDate=iso(probe);render();return;}
+ const month=e.target.closest('[data-month]');if(month){const direction=Number(month.dataset.month);const anchor=new Date(calendarAnchorDate+'T12:00:00');calendarAnchorDate=adjacentJalaliMonthDate(anchor,direction);selectedCalendarDate=iso(probe);render();return;}
  const day=e.target.closest('[data-calendar-date]');if(day){selectedCalendarDate=day.dataset.calendarDate;render();return;}
  const archiveNote=e.target.closest('[data-archive-note]');if(archiveNote){const note=state.notes.find(n=>n.id===archiveNote.dataset.archiveNote);if(note)note.archived=!note.archived;save();render();return;}
  const archiveToggle=e.target.closest('[data-journal-archive]');if(archiveToggle){journalShowArchive=!journalShowArchive;journalQuery='';render();return;}
