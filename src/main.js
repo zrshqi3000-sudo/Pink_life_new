@@ -126,7 +126,7 @@ function home() {
  const birthday = state.birthday && state.birthday.slice(5)===iso(new Date()).slice(5);
  return `
  <section class="hero">
-   <div class="hero-glow glow-a"></div><div class="hero-glow glow-b"></div><div class="hero-orbit"></div><div class="spider-hero-figure" aria-hidden="true"><span class="spider-mask"><i></i><b></b></span><span class="spider-torso"></span><span class="spider-arm spider-arm-left"></span><span class="spider-arm spider-arm-right"></span></div>
+   <div class="hero-glow glow-a"></div><div class="hero-glow glow-b"></div><div class="hero-orbit"></div><div class="hogwarts-hero-wizard" aria-hidden="true"><span class="wizard-hair"></span><span class="wizard-face"><i></i><b></b><em></em></span><span class="wizard-scar"></span><span class="wizard-robe"></span><span class="wizard-scarf"></span><span class="wizard-wand"></span></div><div class="spider-hero-figure" aria-hidden="true"><span class="spider-mask"><i></i><b></b></span><span class="spider-torso"></span><span class="spider-arm spider-arm-left"></span><span class="spider-arm spider-arm-right"></span></div>
    <div class="hero-top"><span class="hero-date">${date()}</span><button class="round-btn" data-go="settings" aria-label="تنظیمات">⚙</button></div>
    <div class="hero-copy"><span class="hero-kicker">A LITTLE SPACE FOR YOU</span><h1>${greet()}${state.name ? '، '+esc(state.name) : ''}</h1><p>امروز، فرصت تازه‌ای برای شکوفا شدنه.</p></div>
    <div class="hero-bottom"><span>روزت رو با یک قدم کوچک شروع کن</span><button class="hero-add" data-go="tasks">＋</button></div>
