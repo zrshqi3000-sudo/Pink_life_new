@@ -439,9 +439,9 @@ app.addEventListener('click',e=>{
  const archiveNote=e.target.closest('[data-archive-note]');if(archiveNote){const note=state.notes.find(n=>n.id===archiveNote.dataset.archiveNote);if(note)note.archived=!note.archived;save();render();return;}
  const archiveToggle=e.target.closest('[data-journal-archive]');if(archiveToggle){journalShowArchive=!journalShowArchive;journalQuery='';render();return;}
  const editEvent=e.target.closest('[data-edit-event]');
- if(editEvent){const event=state.events.find(x=>x.id===editEvent.dataset.editEvent);if(event){const next=prompt('عنوان تازه‌ی مناسبت:',event.title);if(next!==null&&next.trim()){event.title=next.trim();save();render();toast('مناسبت ویرایش شد.');}}return;}
+ if(editEvent){const event=state.events.find(x=>x.id===editEvent.dataset.editEvent);if(event){const next=prompt('عنوان تازه‌ی مناسبت:',event.title);if(next!==null&&next.trim()){event.title=next.trim();save();render();if(state.reminders?.events)applyReminders();toast('مناسبت ویرایش شد.');}}return;}
  const remove=e.target.closest('[data-remove]');
- if(remove){state[remove.dataset.remove]=state[remove.dataset.remove].filter(x=>x.id!==remove.dataset.id);save();render();return;}
+ if(remove){const collection=remove.dataset.remove;state[collection]=state[collection].filter(x=>x.id!==remove.dataset.id);save();render();if(collection==='events'&&state.reminders?.events)applyReminders();return;}
  if(e.target.closest('[data-save-profile]')){state.name=document.querySelector('#name').value.trim();state.birthday=document.querySelector('[data-date-value="birthday"]').value;save();render();toast('اطلاعات ذخیره شد.');}
  if(e.target.closest('[data-export]')){const blob=new Blob([JSON.stringify({app:'Pink Life',data:state},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pink-life-backup.json';a.click();URL.revokeObjectURL(a.href);}
  if(e.target.closest('[data-import]'))document.querySelector('#backup').click();
@@ -459,7 +459,7 @@ app.addEventListener('submit',e=>{
  if(key==='events'){const eventDate=FormDataDate(f);if(!eventDate){toast('اول یک روز را انتخاب کن.');return;}state.events.push({id:id(),title:value,date:eventDate});}
  else if(key==='habits')state.habits.push({id:id(),title:value,doneDates:[]});
  else state[key].push({id:id(),title:value,done:false,date:FormDataDate(f)||iso(new Date()),priority:key==='tasks'?(new FormData(f).get('priority')||'normal'):'normal'});
- save();render();if(key==='tasks'&&state.reminders?.enabled)applyReminders();toast('با موفقیت ذخیره شد.');
+ save();render();if(key==='events'&&state.reminders?.events)applyReminders();if(key==='tasks'&&state.reminders?.enabled)applyReminders();toast('با موفقیت ذخیره شد.');
 });
 app.addEventListener('input',e=>{if(e.target.matches('[data-journal-search]')){journalQuery=e.target.value;const cursor=e.target.selectionStart;render();const field=app.querySelector('[data-journal-search]');field.focus();field.setSelectionRange(cursor,cursor);}});
 app.addEventListener('change',e=>{
